@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.10.3 (2026-12-02)
 - Unlock frames in a raid now gives you the raid frames' box to drag. It used to show the party box when the preview was last set to a party.
 
 ## v0.10.2 (2026-11-27)
