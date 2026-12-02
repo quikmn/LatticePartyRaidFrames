@@ -143,8 +143,11 @@ function Mover:SetUnlocked(on, quiet)
 		ShowOverlay(a)
 	end
 	-- Show preview frames while unlocked so there's something to see when solo.
+	-- The preview takes the size of your group (a raid previews the raid frames, so their box shows), not the size
+	-- picked last in the settings.
 	if on and not ns.TestMode:IsActive() then
-		ns.TestMode:Start()
+		local inRaid = IsInRaid and IsInRaid()
+		ns.TestMode:Start(inRaid and math.max(10, GetNumGroupMembers and GetNumGroupMembers() or 10) or 5)
 		self.startedPreview = true
 	elseif not on and self.startedPreview then
 		ns.TestMode:Stop()
