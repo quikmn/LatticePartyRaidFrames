@@ -94,8 +94,8 @@ O:RegisterPage("layout", "Layout", nil, function(s)
 	W.Toggle(s, L("collapseEmptyGroups", { label = "Close gaps left by empty groups", disabled = notGroups }, RAIDS, modeIsNot("groups")))
 	W.Dropdown(s, L("innerSort", {
 		label = "Order inside each group",
-		desc = "Tank, healer, damage uses assigned roles (most groups here have none, so Class is the useful one).",
-		items = { { value = "NONE", text = "Group order" }, { value = "CLASS", text = "Class" }, { value = "ROLE", text = "Tank, healer, damage" } },
+		desc = "Tanks go on top of their group, also the tank Lattice guessed when nobody set roles.",
+		items = { { value = "TANK", text = "Tanks first" }, { value = "NONE", text = "Group order" }, { value = "CLASS", text = "Class" }, { value = "ROLE", text = "Tank, healer, damage" } },
 		disabled = notGroups,
 	}, RAIDS, modeIsNot("groups")))
 	W.Slider(s, L("unitsPerColumn", { label = "Players per column (one grid)", keywords = { "rows", "columns", "wrap" }, min = 1, max = 40, step = 1, disabled = notGrid }, RAIDS, modeIsNot("combined")))

@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Raid frames: tanks now sit at the top of their group, also the tank Lattice guessed when nobody set roles. Pick another order under "Order inside each group" on the Layout page.
+
 ## v0.10.3 (2026-12-02)
 - Unlock frames in a raid now gives you the raid frames' box to drag. It used to show the party box when the preview was last set to a party.
 

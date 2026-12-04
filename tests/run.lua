@@ -135,6 +135,37 @@ step("combat: roster change + events without protected calls", function()
 	check(ns.Headers.activeLayout == "raid", "after combat expected raid layout, got " .. tostring(ns.Headers.activeLayout))
 end)
 
+step("raid groups: tanks on top of their group by default", function()
+	local H = ns.Headers
+	local function first(g)
+		local c = H.raidGroups[g].__attrs.child1
+		return c and c.__attrs.unit
+	end
+	MOCK.SetGroup(20, true)
+	MOCK.Fire("GROUP_ROSTER_UPDATE")
+	MOCK.RunTimers()
+	H:ApplyRaid()
+	MOCK.UpdateAllHeaders()
+	check(ns.db.layouts.raid.innerSort == "TANK", "default order should be tanks first")
+	check(first(1) == "raid2", "group 1: the tank (raid2) should be first, got " .. tostring(first(1)))
+	check(first(2) == "raid6", "group 2 without a tank keeps group order, got " .. tostring(first(2)))
+	-- a tank Lattice marks (guess or the player's own pick) moves up too
+	ns.Roles:SetOverride("raid8", "tank")
+	MOCK.RunTimers()
+	H:ApplyRaid()
+	MOCK.UpdateAllHeaders()
+	check(first(2) == "raid8", "group 2: marked tank raid8 should be first, got " .. tostring(first(2)))
+	ns.Roles:SetOverride("raid8", nil)
+	-- group order: back to the roster order
+	ns.db.layouts.raid.innerSort = "NONE"
+	H:ApplyRaid()
+	MOCK.UpdateAllHeaders()
+	check(first(1) == "raid1", "group order: raid1 first, got " .. tostring(first(1)))
+	ns.db.layouts.raid.innerSort = "TANK"
+	H:ApplyRaid()
+	MOCK.UpdateAllHeaders()
+end)
+
 step("click-cast bindings set attributes", function()
 	ns.ClickCast:Add({ button = 1, mods = "shift", action = "spell", value = 774 })
 	ns.ClickCast:Add({ button = 2, mods = "ctrl", action = "macro", value = "/cast [@mouseover] Renew" })

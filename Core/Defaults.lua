@@ -8,7 +8,7 @@ local function layout(o)
 		orientation = "VERTICAL",     -- units stack down; groups go side by side
 		sortMethod = "INDEX",         -- INDEX | NAME
 		groupBy = "NONE",             -- NONE | ROLE | CLASS | GROUP
-		innerSort = "NONE",           -- raid, one column per group: order inside each group (NONE | ROLE | CLASS)
+		innerSort = "TANK",           -- raid, one column per group: order inside each group (TANK | NONE | ROLE | CLASS)
 		mode = "groups",              -- raid: groups (one column per group) | combined
 		unitsPerColumn = 5,           -- combined mode
 		groupsPerLine = 8,            -- groups mode: wrap after N groups

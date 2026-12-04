@@ -247,6 +247,19 @@ local function HeaderUnits(h)
 		return units
 	end
 	local filter = a.groupFilter
+	if kind == "RAID" and a.nameList and not filter then
+		-- a name list (no group filter): those players, in the list's order with NAMELIST
+		local pos, k = {}, 0
+		for nm in a.nameList:gmatch("[^,]+") do k = k + 1; pos[nm] = k end
+		for i = 1, MOCK.groupSize do
+			local d = MOCK.units["raid" .. i]
+			if d and pos[d.name] then units[#units + 1] = "raid" .. i end
+		end
+		if a.sortMethod == "NAMELIST" then
+			table.sort(units, function(x, y) return pos[MOCK.units[x].name] < pos[MOCK.units[y].name] end)
+		end
+		return units
+	end
 	if kind == "RAID" then
 		for i = 1, MOCK.groupSize do
 			local grp = math.floor((i - 1) / 5) + 1

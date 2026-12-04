@@ -251,6 +251,32 @@ local function PopulatedGroups()
 	return present
 end
 
+-- One raid group's members as a name list, tanks first ("TANK"), or tank, healer, damage ("ROLE"); the rest in
+-- roster order (or by name when the layout sorts by name). nil when names can't be read (then the header sorts).
+local RANK = { TANK = 1, HEALER = 2, DAMAGER = 3 }
+function H:GroupOrder(g, L)
+	if not IsInRaid() then return nil end
+	local list = {}
+	for i = 1, GetNumGroupMembers() do
+		local name, _, subgroup = GetRaidRosterInfo(i)
+		if ns.Secret.IsSecret(name) or ns.Secret.IsSecret(subgroup) then return nil end
+		if name and subgroup == g then
+			local role = ns.Roles and ns.Roles:Role("raid" .. i) or "NONE"
+			local rank = L.innerSort == "ROLE" and (RANK[role] or 4) or (role == "TANK" and 1 or 2)
+			list[#list + 1] = { name = name, rank = rank, i = i }
+		end
+	end
+	if #list == 0 then return nil end
+	local byName = L.sortMethod == "NAME"
+	table.sort(list, function(a, b)
+		if a.rank ~= b.rank then return a.rank < b.rank end
+		if byName and a.name ~= b.name then return a.name < b.name end
+		return a.i < b.i
+	end)
+	for k, m in ipairs(list) do list[k] = m.name end
+	return table.concat(list, ",")
+end
+
 function H:ApplyRaid()
 	local key = self:LayoutKeyForRoster()
 	if key == "party" then key = "raid" end
@@ -269,11 +295,23 @@ function H:ApplyRaid()
 		hdr:SetAttribute("showSolo", false)
 		hdr:SetAttribute("groupFilter", tostring(g))
 		ConfigureGrowth(hdr, L, nil, 1)
-		-- order inside each group: role or class (the group itself is already fixed)
-		local inner = GROUP_BY[L.innerSort]
-		hdr:SetAttribute("groupBy", inner and inner.groupBy or nil)
-		hdr:SetAttribute("groupingOrder", inner and inner.order or nil)
-		hdr:SetAttribute("sortMethod", (SORT[L.sortMethod] or SORT.INDEX).sortMethod)
+		-- order inside each group: tanks first (default), tank/healer/damage, or class (the group itself is fixed).
+		-- Tanks and roles come from Lattice's own roles (the guessed tank too), as a name list in that order; when
+		-- the game hides names, the game's assigned roles are used instead.
+		local names = (L.innerSort == "TANK" or L.innerSort == "ROLE") and self:GroupOrder(g, L) or nil
+		if names then
+			hdr:SetAttribute("groupFilter", nil)
+			hdr:SetAttribute("groupBy", nil)
+			hdr:SetAttribute("groupingOrder", nil)
+			hdr:SetAttribute("nameList", names)
+			hdr:SetAttribute("sortMethod", "NAMELIST")
+		else
+			local inner = GROUP_BY[L.innerSort == "TANK" and "ROLE" or L.innerSort]
+			hdr:SetAttribute("nameList", nil)
+			hdr:SetAttribute("groupBy", inner and inner.groupBy or nil)
+			hdr:SetAttribute("groupingOrder", inner and inner.order or nil)
+			hdr:SetAttribute("sortMethod", (SORT[L.sortMethod] or SORT.INDEX).sortMethod)
+		end
 		ResizeChildren(hdr, L)
 
 		local visible = grouped and enabled and (present[g] or not L.collapseEmptyGroups or not IsInRaid())
@@ -446,7 +484,8 @@ function H:OnRosterChanged()
 	ns:RunOutOfCombat("headers-roster", function()
 		local key = self:LayoutKeyForRoster()
 		local raidKey = key == "party" and "raid" or key
-		if key ~= self.activeLayout or ns.db.layouts[raidKey].collapseEmptyGroups then
+		local RL = ns.db.layouts[raidKey]
+		if key ~= self.activeLayout or RL.collapseEmptyGroups or RL.innerSort == "TANK" or RL.innerSort == "ROLE" then
 			self:ApplyRaid()
 			if key == "party" then self.activeLayout = "party" end
 			SafeApplyPets(self)
@@ -458,6 +497,10 @@ end
 -- A new tank guess or role: rebuild the tank block's name list (out of combat).
 ns:Listen("RolesChanged", function()
 	ns:RunOutOfCombat("headers-tanks", function() SafeApplyTanks(H) end)
+	-- and the raid groups, whose order puts tanks first
+	ns:RunOutOfCombat("headers-roles", function()
+		if IsInRaid() and H.raidGroups and H.raidGroups[1] then H:ApplyRaid() end
+	end)
 end)
 
 -- Fade real headers out while the preview is up (alpha isn't protected).
