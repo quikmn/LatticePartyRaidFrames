@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.10.5 (2026-12-06)
 - A debuff you can dispel no longer shows twice on a frame: the big icon in the middle shows it, the small debuff row in the corner leaves it out. Debuffs you can't dispel still show in the row.
 
 ## v0.10.4 (2026-12-04)
