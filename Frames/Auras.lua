@@ -99,6 +99,21 @@ ns.Defaults.auras = {
 A.LIST_MODES = { show = "Always show", hide = "Never show" }
 
 ------------------------------------------------------------------------
+-- The debuff types the big dispel icon shows: the ones your class can dispel, when the icon is on and shows only
+-- yours (with "anyone's", nothing is taken out of the debuff row: the icon may show a type you can't dispel).
+local CLASS_DISPELS = {
+	PRIEST = { Magic = true, Disease = true }, PALADIN = { Magic = true, Poison = true, Disease = true },
+	DRUID = { Curse = true, Poison = true }, SHAMAN = { Poison = true, Disease = true }, MAGE = { Curse = true },
+}
+function A.BigIconTypes()
+	local d = ns.db and ns.db.auras and ns.db.auras.dispel
+	if not (d and d.icon and d.onlyMine) then return {} end
+	local _, class = UnitClass("player")
+	local out = {}
+	for t in pairs(CLASS_DISPELS[class] or {}) do out[t] = true end
+	return out
+end
+
 -- Availability
 ------------------------------------------------------------------------
 function A:Available()
@@ -637,13 +652,20 @@ function A:BuildContainers(btn)
 		-- Instead: dispellable debuffs always show; the rest only when they last LONG_DEBUFF seconds or less.
 		local typed = {}
 		for _, t in ipairs(DISPEL_TYPES) do typed[t] = true end
+		-- what the big dispel icon in the middle already shows (the types you can dispel) stays out of this row,
+		-- so a debuff isn't shown twice on one frame
+		local mine = A.BigIconTypes()
+		local rowTyped = {}
+		for t in pairs(typed) do if not mine[t] then rowTyped[t] = true end end
 		local init = DebuffInit(cfg.size, cfg.swipe, cfg.stacks, D.countdown)
+		local extra
+		if cfg.hideLong then extra = { excludeDispelTypes = typed, maxDuration = LONG_DEBUFF }
+		elseif next(mine) then extra = { excludeDispelTypes = mine } end
 		local c = AddGroupContainer(btn, "debuffs", "HARMFUL", cfg, init,
-			AuraContainerSortMethod.UnitFrameDebuff, lists, "HARMFUL",
-			cfg.hideLong and { excludeDispelTypes = typed, maxDuration = LONG_DEBUFF } or nil)
-		if cfg.hideLong then
+			AuraContainerSortMethod.UnitFrameDebuff, lists, "HARMFUL", extra)
+		if cfg.hideLong and next(rowTyped) then
 			AddGroup(c, "debuffsDispel", "HARMFUL", cfg.max, init, AuraContainerSortMethod.UnitFrameDebuff,
-				hidden({ includeDispelTypes = typed }), 2)
+				hidden({ includeDispelTypes = rowTyped }), 2)
 		end
 		if cfg.onlyDispellable and c.SetAuraProcessingPolicy and CustomAuraContainerAuraProcessingPolicy then
 			c:SetAuraProcessingPolicy(CustomAuraContainerAuraProcessingPolicy.ProcessAura, { displayOnlyDispellableDebuffs = true })

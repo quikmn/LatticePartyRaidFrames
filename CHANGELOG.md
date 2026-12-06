@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- A debuff you can dispel no longer shows twice on a frame: the big icon in the middle shows it, the small debuff row in the corner leaves it out. Debuffs you can't dispel still show in the row.
+
 ## v0.10.4 (2026-12-04)
 - Raid frames: tanks now sit at the top of their group, also the tank Lattice guessed when nobody set roles. Pick another order under "Order inside each group" on the Layout page.
 

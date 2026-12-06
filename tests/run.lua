@@ -473,9 +473,15 @@ step("aura filters: lists reach the containers", function()
 	check(slots.dispel.opts.candidateFilters.excludeSpellIDs[15007], "dispel slot")
 	local def = slots.defensive.opts.candidateFilters.includeSpellIDs
 	check(def and def[871] and not def[774] and slots.defensive.filter == "HELPFUL", "defensive slot shows only the defensive list")
-	check(groups.debuffsDispel and groups.debuffsDispel.opts.candidateFilters.includeDispelTypes.Magic
+	check(groups.debuffsDispel and groups.debuffsDispel.opts.candidateFilters.includeDispelTypes.Curse
 		and groups.debuffs.opts.candidateFilters.maxDuration and groups.debuffs.opts.candidateFilters.excludeDispelTypes.Curse,
 		"long debuffs nobody can dispel are skipped, dispellable ones kept")
+	-- a priest's big dispel icon shows Magic and Disease: the row leaves those to it (no debuff shown twice)
+	local _, cls = UnitClass("player")
+	if cls == "PRIEST" then
+		local inc = groups.debuffsDispel.opts.candidateFilters.includeDispelTypes
+		check(not inc.Magic and not inc.Disease, "the row repeats what the big dispel icon shows")
+	end
 	check(not slots.dispel.opts.candidateFilters.excludeSpellIDs[774], "an always-show spell must not be hidden")
 
 	-- removing a default sticks through logout/login
