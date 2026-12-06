@@ -564,6 +564,36 @@ step("frame menu: Ctrl+Alt+Right-click", function()
 	MOCK.RunTimers()
 end)
 
+step("priests get a Prayer of Mending icon once, top right, out of the buff row", function()
+	local realClass = UnitClass
+	UnitClass = function(u) if u == "player" then return "Priest", "PRIEST", 5 end return realClass(u) end
+	wipe(ns.db.auras.indicators)
+	ns.db.auras.mendingAdded = nil
+	check(ns.Auras:AddMending(), "not added")
+	local ind = ns.db.auras.indicators[1]
+	check(ind and ind.style == "icon" and ind.point == "TOPRIGHT" and ind.size >= 18, "wrong indicator")
+	check(not ns.Auras:AddMending(), "added twice")
+	wipe(ns.db.auras.indicators)
+	check(not ns.Auras:AddMending(), "came back after being removed")
+	UnitClass = function(u) if u == "player" then return "Mage", "MAGE", 8 end return realClass(u) end
+	ns.db.auras.mendingAdded = nil
+	check(not ns.Auras:AddMending(), "a mage got it")
+	UnitClass = realClass
+	-- the buff row leaves it to the icon
+	wipe(ns.db.auras.indicators)
+	ns.Auras:AddIndicator("Prayer of Mending", { 401859, 41637 }, { point = "TOPRIGHT", size = 20, style = "icon" }, true)
+	ns.Auras:Refresh()
+	MOCK.UpdateAllHeaders()
+	MOCK.RunTimers()
+	local b
+	for _, btn in ipairs(ns.Buttons.all) do if btn.unit == "party1" then b = btn end end
+	local bn
+	for _, c in ipairs(b.auraContainers) do if c.__groups.buffs then bn = c.__groups.buffs end end
+	check(bn and bn.opts.candidateFilters.excludeSpellIDs and bn.opts.candidateFilters.excludeSpellIDs[41637], "buff row shows it too")
+	wipe(ns.db.auras.indicators)
+	ns.Auras:Refresh()
+end)
+
 step("class presets add only known spells", function()
 	local realClass = UnitClass
 	UnitClass = function(u) if u == "player" then return "Druid", "DRUID", 11 end return realClass(u) end

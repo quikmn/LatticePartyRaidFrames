@@ -701,10 +701,18 @@ function A:BuildContainers(btn)
 		-- long buffs (30-minute raid buffs) hidden by default; the "always show" list still shows them
 		-- the raid buff row has those: keep them out of this row while it shows
 		local own = lists
-		if rbSet then
+		-- spells with their own icon (Prayer of Mending in the corner) stay out of this row: one icon each
+		local iconIds = {}
+		for _, ind in ipairs(D.indicators or {}) do
+			if ind.enabled ~= false and ind.style == "icon" and not ind.harmful then
+				for _, id in ipairs(ind.spells or {}) do iconIds[id] = true end
+			end
+		end
+		if rbSet or next(iconIds) then
 			local skip = {}
 			for id in pairs(lists.skip or {}) do skip[id] = true end
-			for id in pairs(rbSet) do skip[id] = true end
+			for id in pairs(rbSet or {}) do skip[id] = true end
+			for id in pairs(iconIds) do skip[id] = true end
 			own = { show = lists.show, hide = lists.hide, skip = skip }
 		end
 		set[#set + 1] = AddGroupContainer(btn, "buffs", filter, cfg, IconInit(cfg.size, cfg.swipe, cfg.stacks, D.countdown),
@@ -954,6 +962,25 @@ A.PRESETS = {
 	PALADIN = { "Blessing of Protection", "Blessing of Freedom", "Blessing of Sacrifice",
 		{ name = "Forbearance", ids = { 25771 }, harmful = true, color = { 1.00, 0.30, 0.30, 1 } } },
 }
+
+-- Prayer of Mending (WoW Forever: the cast spells of ranks 1-3 and the buff IDs it puts on players): a bigger icon in
+-- the top-right corner with the charges left on it. Every priest gets it once (A:AddMending at login); it can be
+-- moved, resized or removed like any spell indicator, and it isn't added again.
+A.MENDING_IDS = { 401859, 1240826, 1240827, 41637, 401863, 401877, 401880, 401882, 1240848, 1240849 }
+function A:AddMending()
+	local D = ns.db and ns.db.auras
+	if not D or D.mendingAdded then return false end
+	local _, class = UnitClass("player")
+	if class ~= "PRIEST" then return false end
+	D.mendingAdded = true
+	for _, ind in ipairs(D.indicators) do
+		if ind.name and ind.name:lower() == "prayer of mending" then return false end
+	end
+	local ids = {}
+	for i, id in ipairs(self.MENDING_IDS) do ids[i] = id end
+	self:AddIndicator("Prayer of Mending", ids, { point = "TOPRIGHT", x = -1, y = -1, size = 20, style = "icon", swipe = true })
+	return true
+end
 
 -- Returns the names added and the names skipped (not in your spellbook).
 function A:AddClassPresets()

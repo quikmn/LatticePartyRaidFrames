@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Priests: Prayer of Mending now has its own bigger icon in the top-right corner of the frame, with the charges left on it (and no longer also in the small buff row). Move, resize or remove it under Auras, Spell indicators.
+
 ## v0.10.5 (2026-12-06)
 - A debuff you can dispel no longer shows twice on a frame: the big icon in the middle shows it, the small debuff row in the corner leaves it out. Debuffs you can't dispel still show in the row.
 

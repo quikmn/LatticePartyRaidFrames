@@ -86,6 +86,8 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
 	ns.Headers:Create()
 	ns.Headers:HideBlizzard()
 	ns.Profiles:ApplySpecProfile()
+	-- priests: a Prayer of Mending icon in the top-right corner, once
+	if ns.Auras and ns.Auras.AddMending then pcall(ns.Auras.AddMending, ns.Auras) end
 	if ns.Profiles:HasSpecs() then
 		ns:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", function(_, unit)
 			if unit == "player" then ns.Profiles:ApplySpecProfile() end
