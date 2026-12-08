@@ -3,7 +3,7 @@ local _, ns = ...
 
 local function layout(o)
 	local base = {
-		width = 80, height = 42,
+		width = 84, height = 44,
 		spacing = 2, groupSpacing = 8,
 		orientation = "VERTICAL",     -- units stack down; groups go side by side
 		sortMethod = "INDEX",         -- INDEX | NAME
@@ -43,9 +43,9 @@ ns.Defaults = {
 	},
 
 	layouts = {
-		party  = layout({ width = 110, height = 46, groupBy = "ROLE", showSolo = false }),
-		raid   = layout({ width = 86, height = 40 }),
-		raid40 = layout({ width = 70, height = 32, showPower = false }),
+		party  = layout({ width = 116, height = 48, groupBy = "ROLE", showSolo = false }),
+		raid   = layout({ width = 90, height = 42 }),
+		raid40 = layout({ width = 74, height = 34, showPower = false }),
 	},
 
 	positions = {
@@ -84,14 +84,14 @@ ns.Defaults = {
 			},
 		},
 
-		nameSize = 9,                  -- small, in the bottom-left corner: the middle stays free for health and debuffs
+		nameSize = 10,                 -- small, in the bottom-left corner: the middle stays free for health and debuffs
 		nameOutline = true,
 		nameClassColor = false,
 		nameLength = 4,
 		namePoint = "BOTTOMLEFT",
 
 		statusText = "deficit",        -- none | percent | deficit (shown via secret-safe APIs only)
-		statusSize = 10,
+		statusSize = 11,
 
 		targetHighlight = true,
 		targetHighlightColor = { 1, 1, 1, 0.9 },

@@ -1,5 +1,9 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Frames and their text are a little bigger by default (about 5%).
+- A thin mana bar you had from before (3 or less) now gets the new, thicker height. Change it under Appearance, Power bar height.
+
 ## v0.10.8 (2026-12-08)
 - Names are small and tucked into the bottom-left corner by default, first 4 letters, so the middle of the frame stays clear for health and debuffs. Change it under Appearance, Name.
 

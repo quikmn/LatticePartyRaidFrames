@@ -16,7 +16,7 @@ local U = ns.Util
 local DB = {}
 ns.Database = DB
 
-local SCHEMA = 5
+local SCHEMA = 6
 DB.DEFAULT_PROFILE = "Default"
 DB.SCHEMA = SCHEMA
 
@@ -52,6 +52,14 @@ local MIGRATIONS = {
 			if type(w) == "table" then
 				for _, k in ipairs({ "size", "hideIdle", "lightning", "burnColor", "seconds", "fillColor" }) do w[k] = nil end
 			end
+		end
+	end,
+	[6] = function(sv)
+		-- 0.10.9: the mana bar got thicker (3 -> 6). Thin bars saved before (3 or less) take the new height: a 1-pixel
+		-- mana bar is too hard to read
+		for _, p in pairs(sv.profiles or {}) do
+			local a = type(p) == "table" and type(p.appearance) == "table" and p.appearance
+			if a and type(a.powerHeight) == "number" and a.powerHeight > 0 and a.powerHeight <= 3 then a.powerHeight = nil end
 		end
 	end,
 }

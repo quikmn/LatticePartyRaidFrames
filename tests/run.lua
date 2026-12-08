@@ -689,6 +689,12 @@ step("settings upgrade from schema 1", function()
 	ns.Database:Migrate(sv)
 	check(sv.schema == ns.Database.SCHEMA, "schema not bumped")
 	check(type(sv.chars["A-B"].hover) == "table", "hover list not created")
+	-- a thin mana bar saved before 0.10.9 takes the new height; a hidden (0) or thick one stays
+	local thin = { schema = 5, profiles = { A = { appearance = { powerHeight = 1 } }, B = { appearance = { powerHeight = 0 } },
+		C = { appearance = { powerHeight = 9 } } }, chars = {} }
+	ns.Database:Migrate(thin)
+	check(thin.profiles.A.appearance.powerHeight == nil, "thin bar kept")
+	check(thin.profiles.B.appearance.powerHeight == 0 and thin.profiles.C.appearance.powerHeight == 9, "chosen heights changed")
 end)
 
 step("character key on client build 71037: GetRealmName \"\", GetRealmID 0, no realm from UnitFullName", function()
@@ -1175,7 +1181,7 @@ step("AI help: /lattice ai lists the window's settings by page, per layout, and 
 	for _, want in ipairs({
 		"Lattice draws party and raid frames",
 		"General \194\187 Range:\n- general.rangeFade: Fade players who are out of range. On/off. Now: on. Default: on.",
-		"- layouts.party.width: Width (Party). Number 30 to 200, step 1. Now: 110. Default: 110.",
+		"- layouts.party.width: Width (Party). Number 30 to 200, step 1. Now: 116. Default: 116.",
 		"- layouts.raid40.width: Width (Large raid). Number 30 to 200, step 1.",
 		"- layouts.raid.mode: Raid style (Raid). Choice: groups = One column per raid group; combined = All players in one grid.",
 		"- layouts.party.showSolo:",
@@ -1230,13 +1236,13 @@ step("AI help: /lattice apply previews, changes only listed settings with valid 
 	for _, r in ipairs(rows) do kinds[#kinds + 1] = r.err and "err" or r.kind end
 	check(table.concat(kinds, " ") == "set err err set set set err err err set err err err err err err",
 		"rows: " .. table.concat(kinds, " "))
-	check(db.layouts.raid.width == 86, "planning changed something")
-	check((app:PreviewLine(rows[1])) == "Width (Raid) (layouts.raid.width): 86 -> 100", "preview: " .. (app:PreviewLine(rows[1])))
+	check(db.layouts.raid.width == 90, "planning changed something")
+	check((app:PreviewLine(rows[1])) == "Width (Raid) (layouts.raid.width): 90 -> 100", "preview: " .. (app:PreviewLine(rows[1])))
 	MOCK.log = {}
 	local changed, skipped = app:ApplyText(text)
 	MOCK.RunTimers()
 	check(changed == 5 and skipped == 11, ("changed %d, skipped %d"):format(changed, skipped))
-	check(db.layouts.raid.width == 100 and db.layouts.party.width == 110, "layout width")
+	check(db.layouts.raid.width == 100 and db.layouts.party.width == 116, "layout width")
 	check(math.abs(db.general.rangeAlpha - 0.5) < 1e-9 and db.appearance.texture == "flat", "values")
 	check(db.appearance.backgroundColor[1] == 1 and db.appearance.backgroundColor[4] == 0.5, "colour")
 	check(db.general.hoverCastSelf == false, "hover default")
