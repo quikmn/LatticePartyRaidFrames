@@ -1907,6 +1907,148 @@ step("5Sr bar: chat, help, settings button and search", function()
 	O:Toggle()
 end)
 
+------------------------------------------------------------------------
+-- No way to get stuck: every mode has a way out on screen, and Escape
+------------------------------------------------------------------------
+local function widgetLabelled(text)
+	local found
+	for _, w in ipairs(MOCK.widgets) do
+		local l = rawget(w, "label")
+		if type(l) == "table" and l.GetText and l:GetText() == text and (not w.IsVisible or w:IsShown()) then found = w end
+	end
+	return found
+end
+
+step("unlocked frames: a panel with Lock frames, and Escape locks", function()
+	local M = ns.Mover
+	if ns.TestMode:IsActive() then ns.TestMode:Stop() end
+	if M:IsUnlocked() then M:SetUnlocked(false, true) end
+	check(M:Mode() == nil, "something is still going on: " .. tostring(M:Mode()))
+	check(not (M:Panel() and M:Panel():IsShown()), "panel up with nothing going on")
+	MOCK.log = {}
+	M:SetUnlocked(true)
+	check(table.concat(MOCK.log, " "):find("Escape", 1, true), "the chat line doesn't say how to end it")
+	local p = M:Panel()
+	check(p and p:IsShown(), "no panel while unlocked")
+	check(p.button:GetText() == "Lock frames", "button says " .. tostring(p.button:GetText()))
+	check(p.hint:GetText():find("Escape", 1, true), "no Escape hint")
+	check(ns.TestMode:IsActive(), "unlocking solo shows no preview")
+	-- the button
+	p.button:GetScript("OnClick")(p.button)
+	check(not M:IsUnlocked(), "the button didn't lock")
+	check(not ns.TestMode:IsActive(), "the preview that came with unlocking stayed")
+	check(not p:IsShown(), "panel still up after locking")
+	-- Escape
+	M:SetUnlocked(true, true)
+	check(p:IsShown(), "panel not back")
+	p:GetScript("OnKeyDown")(p, "ESCAPE")
+	check(not M:IsUnlocked() and not ns.TestMode:IsActive() and not p:IsShown(), "Escape didn't lock")
+	-- another key does nothing
+	M:SetUnlocked(true, true)
+	p:GetScript("OnKeyDown")(p, "W")
+	check(M:IsUnlocked() and p:IsShown(), "a movement key ended the mode")
+	-- combat ends it, panel and all
+	MOCK.Fire("PLAYER_REGEN_DISABLED")
+	check(not M:IsUnlocked() and not p:IsShown(), "combat left the panel up")
+	MOCK.Fire("PLAYER_REGEN_ENABLED")
+end)
+
+step("closing the settings window while unlocked keeps the boxes' preview; locking ends it", function()
+	local M = ns.Mover
+	ns.Options:Open("general")
+	M:SetUnlocked(true, true)
+	check(ns.TestMode:IsActive(), "no preview with unlocked frames")
+	ns.app:Close()
+	check(M:IsUnlocked() and ns.TestMode:IsActive(), "closing the window took the preview from under the boxes")
+	check(M:Panel():IsShown(), "no way out on screen once the window is closed")
+	M:EndMode()
+	check(not M:IsUnlocked() and not ns.TestMode:IsActive() and not M:Panel():IsShown(), "not back to how it was")
+end)
+
+step("a preview you started: the panel has Stop preview; it outlives lock and ends on Escape", function()
+	local M = ns.Mover
+	ns.TestMode:Toggle()
+	local p = M:Panel()
+	check(ns.TestMode:IsActive() and p:IsShown(), "no panel for the preview")
+	check(p.button:GetText() == "Stop preview", "button says " .. tostring(p.button:GetText()))
+	-- unlocking and locking again leaves your own preview as it was
+	M:SetUnlocked(true, true)
+	check(p.button:GetText() == "Lock frames", "moving comes first")
+	p:GetScript("OnKeyDown")(p, "ESCAPE")
+	check(not M:IsUnlocked(), "Escape didn't lock")
+	check(ns.TestMode:IsActive() and p:IsShown() and p.button:GetText() == "Stop preview", "locking stopped a preview you started yourself")
+	p:GetScript("OnKeyDown")(p, "ESCAPE")
+	check(not ns.TestMode:IsActive() and not p:IsShown(), "Escape didn't stop the preview")
+	check(M:EndMode() == false, "EndMode with nothing going on")
+end)
+
+step("the 5Sr bar moved on its own: the panel locks it", function()
+	local M, FW = ns.Mover, ns.FiveSecondWidget
+	local was = ns.db.appearance.fiveSecond.widget.enabled
+	check(FW:SetMoving(true), "the bar didn't start moving")
+	local p = M:Panel()
+	check(p:IsShown() and p.button:GetText() == "Lock", "no panel for the bar: " .. tostring(p.button:GetText()))
+	p.button:GetScript("OnClick")(p.button)
+	check(not M:IsSolo("fiveSecond") and not p:IsShown(), "the button didn't lock the bar")
+	FW:SetEnabled(was)
+	Settle()
+end)
+
+step("hover-cast key box: Escape keeps the key picked before; combat ends the wait; Remove asks", function()
+	local HC = ns.HoverCast
+	ns.Options:Open("hovercast")
+	local b = widgetLabelled("Click, then press a key")
+	check(b and b.IsCapturing, "no key box")
+	b:GetScript("OnClick")(b)
+	check(b.IsCapturing() and b:GetText():find("Esc cancels", 1, true), "not waiting for a key, or no hint")
+	b:GetScript("OnKeyDown")(b, "ESCAPE")
+	check(not b.IsCapturing() and b:GetText() == "Click, then press a key", "Escape didn't cancel")
+	b:GetScript("OnClick")(b)
+	b:GetScript("OnKeyDown")(b, "F5")
+	local picked = b:GetText()
+	check(not b.IsCapturing() and picked ~= "Click, then press a key", "the key wasn't taken")
+	-- again, then Escape: the key picked before is still on the button (it is still the key that will be added)
+	b:GetScript("OnClick")(b)
+	b:GetScript("OnKeyDown")(b, "ESCAPE")
+	check(b:GetText() == picked, "cancelling wiped the key off the button: " .. tostring(b:GetText()))
+	-- combat while it waits: it lets go of the keyboard
+	b:GetScript("OnClick")(b)
+	check(b.IsCapturing(), "not waiting")
+	b:GetScript("OnEvent")(b, "PLAYER_REGEN_DISABLED")
+	check(not b.IsCapturing() and b:GetText() == picked, "still taking keys in combat")
+	-- Remove on a key asks first
+	HC:Add({ key = "F6", action = "spell", value = 139, fallback = true, side = "help" })
+	MOCK.RunTimers()
+	ns.Options:RebuildPage("hovercast")
+	local n = #HC:List()
+	local rm = widgetLabelled("Remove")
+	check(rm, "no Remove button")
+	rm:GetScript("OnClick")(rm)
+	check(#HC:List() == n, "Remove didn't ask first")
+	check(rm:GetText() == "Click again", "no question on the button: " .. tostring(rm:GetText()))
+	rm:GetScript("OnClick")(rm)
+	check(#HC:List() == n - 1, "the second click didn't remove")
+	MOCK.RunTimers()
+	ns.app:Close()
+end)
+
+step("click-cast bindings: Remove asks first", function()
+	local CC = ns.ClickCast
+	CC:Add({ button = 3, mods = "shift", action = "macro", value = "/say hi" })
+	MOCK.RunTimers()
+	ns.Options:Open("clickcast")
+	ns.Options:RebuildPage("clickcast")
+	local n = #ns.char.bindings
+	local rm = widgetLabelled("Remove")
+	check(rm, "no Remove button")
+	rm:GetScript("OnClick")(rm)
+	check(#ns.char.bindings == n, "Remove didn't ask first")
+	rm:GetScript("OnClick")(rm)
+	check(#ns.char.bindings == n - 1, "the second click didn't remove")
+	MOCK.RunTimers()
+	ns.app:Close()
+end)
+
 step("logout strips defaults", function()
 	MOCK.Fire("PLAYER_LOGOUT")
 	local p = LatticeDB.profiles.Default

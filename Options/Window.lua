@@ -39,9 +39,10 @@ local app = EUI:NewApp({
 			text = function() return ns.Mover:IsUnlocked() and "Lock frames" or "Unlock frames" end,
 			onClick = function() ns.Mover:Toggle() end },
 	},
-	-- a preview the window started (Layout page) ends with it; one you started yourself stays
+	-- a preview nobody asked for ends with the window; one you started yourself stays, and so does the one that
+	-- comes with unlocked frames (it ends when they lock: closing the window mid-move leaves nothing half done)
 	onHide = function()
-		if ns.TestMode:IsActive() and not ns.TestMode.manual then ns.TestMode:Stop() end
+		if ns.TestMode:IsActive() and not ns.TestMode.manual and not ns.Mover:IsUnlocked() then ns.TestMode:Stop() end
 	end,
 })
 ns.app = app

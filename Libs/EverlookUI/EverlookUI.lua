@@ -64,7 +64,7 @@
 -- stack:Banner(path) draw one anywhere else (an addon's own window); UI.BannerBackdrop(holder) puts one behind a
 -- page's header (title and a line of text on its left), as the /edb home does.
 local LIB_ADDON = ... -- the folder of the addon whose copy this is (its Media\ sits next to this file)
-local MAJOR, MINOR = "EverlookUI-1", 25
+local MAJOR, MINOR = "EverlookUI-1", 27
 local UI = LibStub:NewLibrary(MAJOR, MINOR)
 if not UI then return end
 UI.version = MINOR
@@ -1019,26 +1019,40 @@ function UI.BannerBackdrop(parent, maxH, T)
 	scrim:SetPoint("BOTTOMLEFT", tex, "BOTTOMLEFT", 0, 0)
 	local bg = T.bg
 	if scrim.SetGradient and CreateColor then
-		pcall(scrim.SetGradient, scrim, "HORIZONTAL", CreateColor(bg[1], bg[2], bg[3], 0.85), CreateColor(bg[1], bg[2], bg[3], 0))
+		pcall(scrim.SetGradient, scrim, "HORIZONTAL", CreateColor(bg[1], bg[2], bg[3], 0.94), CreateColor(bg[1], bg[2], bg[3], 0))
 	elseif scrim.SetGradientAlpha then
-		pcall(scrim.SetGradientAlpha, scrim, "HORIZONTAL", bg[1], bg[2], bg[3], 0.85, bg[1], bg[2], bg[3], 0)
+		pcall(scrim.SetGradientAlpha, scrim, "HORIZONTAL", bg[1], bg[2], bg[3], 0.94, bg[1], bg[2], bg[3], 0)
 	else
-		scrim:SetVertexColor(bg[1], bg[2], bg[3], 0.5)
+		scrim:SetVertexColor(bg[1], bg[2], bg[3], 0.6)
 	end
 	scrim:Hide()
-	b.tex, b.scrim = tex, scrim
+	-- a lighter one from the right edge, under the header's links (Settings, Unlock to move)
+	local rscrim = parent:CreateTexture(nil, "BACKGROUND", nil, 2)
+	rscrim:SetTexture(U.WHITE or "Interface\Buttons\WHITE8X8")
+	rscrim:SetPoint("TOPRIGHT", tex, "TOPRIGHT", 0, 0)
+	rscrim:SetHeight(40)
+	if rscrim.SetGradient and CreateColor then
+		pcall(rscrim.SetGradient, rscrim, "HORIZONTAL", CreateColor(bg[1], bg[2], bg[3], 0), CreateColor(bg[1], bg[2], bg[3], 0.8))
+	elseif rscrim.SetGradientAlpha then
+		pcall(rscrim.SetGradientAlpha, rscrim, "HORIZONTAL", bg[1], bg[2], bg[3], 0, bg[1], bg[2], bg[3], 0.8)
+	else
+		rscrim:SetVertexColor(bg[1], bg[2], bg[3], 0.5)
+	end
+	rscrim:Hide()
+	b.tex, b.scrim, b.rscrim = tex, scrim, rscrim
 	local function size()
 		if not b.path then return end
 		local w = parent:GetWidth() or 0
 		if w < 2 then w = 600 end
 		b.height = UI.SetBanner(tex, b.path, w, b.maxH)
-		scrim:SetWidth(math.floor(w * 0.6))
+		scrim:SetWidth(math.floor(w * 0.66))
+		rscrim:SetWidth(math.floor(w * 0.45))
 	end
 	parent:HookScript("OnSizeChanged", size)
 	function b:Set(path)
 		self.path = path
-		if path then size(); tex:Show(); scrim:Show()
-		else self.height = 0; tex:Hide(); scrim:Hide() end
+		if path then size(); tex:Show(); scrim:Show(); rscrim:Show()
+		else self.height = 0; tex:Hide(); scrim:Hide(); rscrim:Hide() end
 		return self.height
 	end
 	return b
@@ -6241,6 +6255,25 @@ function UI.HomeView(parent, opts)
 	function v:SetBanner(path)
 		self.bannerH = backdrop:Set(path)
 		wash:SetShown(not path)
+		self.onBanner = path and true or nil
+		self:BannerText()
+	end
+	-- on a picture the header's text gets a solid shadow, and its grey lines a lighter grey, so they read
+	local function legible(fs, on, color)
+		if not fs then return end
+		if on then fs:SetShadowColor(0, 0, 0, 1); fs:SetShadowOffset(1, -1) else fs:SetShadowOffset(0, 0) end
+		if color then fs:SetTextColor(rgba(color)) end
+	end
+	local LIGHT = { 0.82, 0.84, 0.88, 1 }
+	function v:BannerText()
+		local on = self.onBanner
+		legible(title, on)
+		legible(what, on, on and LIGHT or T.muted)
+		legible(status, on, on and LIGHT or T.muted)
+		for _, l in ipairs(self.links or {}) do
+			legible(l.label, on, on and LIGHT or (l.def and l.def.style == "accent" and T.accent or T.muted))
+			if l.icon then l.icon:SetVertexColor(rgba(on and LIGHT or T.muted)) end
+		end
 	end
 
 	-- the tabs: one strip, the same for every addon; a thin accent line under it
@@ -6274,6 +6307,8 @@ function UI.HomeView(parent, opts)
 	local function link(i)
 		if not links[i] then
 			links[i] = ToolLink(v, T, { label = "", icon = "gear" }, function(self) if self.fn then self.fn() end end)
+			-- after the pointer leaves, a link on a banner goes back to the banner's lighter grey
+			links[i]:HookScript("OnLeave", function() if v.onBanner then v:BannerText() end end)
 		end
 		return links[i]
 	end
@@ -6585,6 +6620,7 @@ function UI.HomeView(parent, opts)
 		end
 		for i = #lnk + 1, #links do links[i]:Hide() end
 		what:SetPoint("RIGHT", prev or v, prev and "LEFT" or "RIGHT", -8, 0)
+		v:BannerText()
 	end
 
 	local function head(e, page, dim)
@@ -6664,18 +6700,21 @@ function UI.HomeView(parent, opts)
 		local state, reason = UI.AddonState(folder)
 		if state == "loaded" or UI.homePages[folder] then
 			local tabs = loaded(e, UI.HomePageOf(folder))
-			-- the first visit of this page while the home is open: the tab used last (or the first) is shown
+			-- the first visit of this page while the home is open: the tab you used last is shown again, but only one
+			-- that showed a page here before (remembered when it did) or one the addon marks page = true. Opening the
+			-- page never clicks anything else for you: a tab that does something (unlock, copy, test) only runs when
+			-- you click it. Nothing remembered: the page's list.
 			if not self.hosted and #tabs > 0 and self.autoFor ~= folder then
 				self.autoFor = folder
 				local st = opts.store and opts.store()
 				local want = type(st) == "table" and st[folder] or nil
 				local pick
 				for i, d in ipairs(tabs) do
-					if homeValue(d.label) == want and not self.nohost[key(d.label)] then pick = i break end
+					if not d.action and homeValue(d.label) == want and not self.nohost[key(d.label)] then pick = i break end
 				end
 				if not pick then
 					for i, d in ipairs(tabs) do
-						if not self.nohost[key(d.label)] then pick = i break end
+						if d.page == true and not self.nohost[key(d.label)] then pick = i break end
 					end
 				end
 				if pick then self:Run(tabs[pick].onClick, pick) end

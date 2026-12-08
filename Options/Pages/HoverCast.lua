@@ -8,13 +8,16 @@ local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true
 
 -- A button that records the next key press (with modifiers) as a binding string.
 local function KeyCapture(onKey)
-	local b = W.Button(nil, "Click, then press a key", nil, 220)
+	local IDLE = "Click, then press a key"
+	local b = W.Button(nil, IDLE, nil, 220)
 	local capturing = false
+	local shown -- the key picked so far: cancelling puts it back on the button (the key is still picked)
 	local function stop(text)
 		capturing = false
 		b:EnableKeyboard(false)
 		b:SetScript("OnKeyDown", nil)
-		b:SetText(text or "Click, then press a key")
+		if text then shown = text end
+		b:SetText(shown or IDLE)
 	end
 	b:SetScript("OnClick", function()
 		if InCombatLockdown() then return end
@@ -32,6 +35,10 @@ local function KeyCapture(onKey)
 		end)
 	end)
 	b:SetScript("OnHide", function() if capturing then stop() end end)
+	-- while it waits for a key it takes every key: never into a fight
+	b:RegisterEvent("PLAYER_REGEN_DISABLED")
+	b:SetScript("OnEvent", function() if capturing then stop() end end)
+	b.IsCapturing = function() return capturing end
 	return b
 end
 
@@ -59,7 +66,7 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 			local name = CC.SpellName(h.value) or ("Spell #" .. tostring(h.value))
 			return name .. ": " .. table.concat(chain, ", then ")
 		end,
-		buttons = { { label = "Remove", width = 76, style = "danger", onClick = function(h)
+		buttons = { { label = "Remove", width = 76, style = "danger", confirm = true, onClick = function(h)
 			for i, other in ipairs(HC:List()) do
 				if other == h then HC:Remove(i) break end
 			end

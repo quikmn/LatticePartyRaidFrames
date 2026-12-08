@@ -1,5 +1,12 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Unlock frames: a small box on screen now has a Lock frames button, and Escape locks too. No more typing /lattice lock or finding the settings window again.
+- The same box shows while the preview (made-up frames) is up, with Stop preview; Escape stops it as well. Moving the 5Sr bar gets it too.
+- Closing the settings window while the frames are unlocked no longer takes the preview frames away from under the boxes.
+- Hover-casting: cancelling the key box with Escape keeps the key you had picked on the button, and the box stops waiting for a key when a fight starts.
+- Removing a click-cast binding or a hover-cast key now asks first (click again).
+
 ## v0.11.1 (2026-12-08)
 - The General page has a picture at the top: a band of adventurers lit by the healer’s staff.
 

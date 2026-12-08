@@ -67,7 +67,7 @@ O:RegisterPage("clickcast", "Click-casting", nil, function(s)
 		color = function() return T.accent end,
 		detail = function(b) return CC.DescribeAction(b) end,
 		titleWidth = 150,
-		buttons = { { label = "Remove", width = 76, style = "danger", onClick = function(b)
+		buttons = { { label = "Remove", width = 76, style = "danger", confirm = true, onClick = function(b)
 			for i, other in ipairs(ns.char.bindings) do
 				if other == b then CC:Remove(i) break end
 			end
