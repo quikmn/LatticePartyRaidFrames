@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.4 (2026-12-08)
 - The settings window no longer jumps when you drag or resize it: it follows your mouse and stays where you put it.
 
 ## v0.11.3 (2026-12-08)
