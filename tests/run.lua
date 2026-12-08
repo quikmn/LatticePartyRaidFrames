@@ -739,17 +739,18 @@ step("options window: a family window that drags from its title bar; every page 
 	check(f == app.window and f:IsShown(), "not the EverlookUI app window")
 	local bar = f.titleBar
 	check(bar and bar.title:GetText() == "Lattice", "no title bar with the name")
-	local moved, stopped
-	rawset(f, "StartMoving", function() moved = true end)
-	rawset(f, "StopMovingOrSizing", function() stopped = true end)
+	-- moving is the family's own (EverlookUI 30): the window follows the mouse, never the game's mover
+	local EUI = LibStub("EverlookUI-1")
+	rawset(f, "StartMoving", function() error("the game's mover must not be used") end)
 	bar:GetScript("OnDragStart")(bar)
+	check(EUI.IsMoving(f) == "move", "dragging the title bar doesn't move the window")
 	bar:GetScript("OnDragStop")(bar)
-	check(moved and stopped, "dragging the title bar doesn't move the window")
-	moved = nil
+	check(not EUI.IsMoving(), "letting go of the title bar doesn't end the move")
 	f:GetScript("OnDragStart")(f) -- an empty area of the window
-	check(moved, "dragging the window doesn't move it")
+	check(EUI.IsMoving(f) == "move", "dragging the window doesn't move it")
+	f:GetScript("OnDragStop")(f)
+	check(not EUI.IsMoving(), "letting go doesn't end the move")
 	rawset(f, "StartMoving", nil)
-	rawset(f, "StopMovingOrSizing", nil)
 	check(f:GetWidth() <= 680, "window wider than it needs to be: " .. tostring(f:GetWidth()))
 	local want = { general = "gear", layout = "grid", appearance = "palette", auras = "sparkle", aurafilters = "funnel",
 		clickcast = "mouse", hovercast = "cursor", profiles = "user" }

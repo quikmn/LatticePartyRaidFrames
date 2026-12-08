@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The settings window no longer jumps when you drag or resize it: it follows your mouse and stays where you put it.
+
 ## v0.11.3 (2026-12-08)
 - The small box you get while frames are unlocked or the preview is up now looks the same as in the other EverlookDB addons.
 - A name or spell you started typing in a box clears with Escape.
