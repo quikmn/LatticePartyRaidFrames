@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.1 (2026-12-08)
 - The General page has a picture at the top: a band of adventurers lit by the healer’s staff.
 
 ## v0.11.0 (2026-12-08)
