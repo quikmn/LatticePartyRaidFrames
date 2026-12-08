@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Names are small and tucked into the bottom-left corner by default, first 4 letters, so the middle of the frame stays clear for health and debuffs. Change it under Appearance, Name.
+
 ## v0.10.7 (2026-12-08)
 - The mana bar is twice as thick by default, so a healer's mana is easy to see at a glance. Set your own height under Appearance, Power bar height.
 

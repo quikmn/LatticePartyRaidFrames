@@ -84,11 +84,11 @@ ns.Defaults = {
 			},
 		},
 
-		nameSize = 12,
+		nameSize = 9,                  -- small, in the bottom-left corner: the middle stays free for health and debuffs
 		nameOutline = true,
 		nameClassColor = false,
-		nameLength = 10,
-		namePoint = "CENTER",
+		nameLength = 4,
+		namePoint = "BOTTOMLEFT",
 
 		statusText = "deficit",        -- none | percent | deficit (shown via secret-safe APIs only)
 		statusSize = 10,

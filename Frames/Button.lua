@@ -319,7 +319,12 @@ function B:ApplyLayout(btn)
 	local outline = A.nameOutline and "OUTLINE" or ""
 	U.SetFont(v.name, A.nameSize, outline)
 	v.name:ClearAllPoints()
-	v.name:SetPoint(A.namePoint, v.health, A.namePoint, 0, A.namePoint == "CENTER" and (A.statusText ~= "none" and 5 or 0) or 0)
+	-- corners and edges sit a little in from the border
+	local np = A.namePoint
+	local nx = np:find("LEFT") and 3 or (np:find("RIGHT") and -3 or 0)
+	local ny = np:find("BOTTOM") and 2 or (np:find("TOP") and -2 or 0)
+	if np == "CENTER" and A.statusText ~= "none" then ny = 5 end
+	v.name:SetPoint(np, v.health, np, nx, ny)
 	v.name:SetWidth(w - 6)
 	v.name:SetJustifyH(A.namePoint:find("LEFT") and "LEFT" or (A.namePoint:find("RIGHT") and "RIGHT" or "CENTER"))
 	U.SetFont(v.status, A.statusSize, "OUTLINE")
