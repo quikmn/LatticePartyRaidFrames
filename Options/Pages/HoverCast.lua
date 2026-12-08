@@ -2,7 +2,7 @@ local _, ns = ...
 local W, O, U, T = ns.Widgets, ns.Options, ns.Util, ns.Theme
 local HC, CC = ns.HoverCast, ns.ClickCast
 
-local function rgba(c) return c[1], c[2], c[3], c[4] or 1 end
+local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true }
 
@@ -42,55 +42,30 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 		W.Note(s, "|cffffcc66You're in combat. Changes apply when combat ends.|r")
 	end
 
-	local list = HC:List()
-	if #list == 0 then W.Note(s, "No hover-cast keys yet. Add one below.") end
-	for i, h in ipairs(list) do
-		local row = CreateFrame("Frame")
-		local bg = U.Solid(row, "BACKGROUND", rgba(T.surface))
-		bg:SetAllPoints()
-		local keyText = W.Text(row, T.font, T.accent)
-		keyText:SetPoint("LEFT", 10, 0)
-		keyText:SetWidth(120)
-		-- a long key (Ctrl + Shift + Alt + a mouse button) takes two lines rather than "..."
-		keyText:SetWordWrap(true)
-		if keyText.SetMaxLines then keyText:SetMaxLines(2) end
-		keyText:SetJustifyH("LEFT")
-		keyText:SetText(HC.Describe(h.key))
-		local icon = row:CreateTexture(nil, "ARTWORK")
-		icon:SetSize(18, 18)
-		icon:SetPoint("LEFT", 134, 0)
-		icon:SetTexture(h.action == "spell" and CC.SpellIcon(h.value) or "Interface\\Icons\\INV_Misc_QuestionMark")
-		icon:SetShown(h.action == "spell")
-		-- the spell on top, who it lands on under it: long spell names and chains get the whole row
-		local what = W.Text(row, T.font, T.text)
-		what:SetPoint("TOPLEFT", 158, -6)
-		what:SetPoint("RIGHT", -90, 0)
-		what:SetWordWrap(false)
-		local who = W.Text(row, T.fontSmall + 1, T.muted)
-		who:SetPoint("TOPLEFT", what, "BOTTOMLEFT", 0, -3)
-		who:SetPoint("RIGHT", -90, 0)
-		who:SetWordWrap(false)
-		local desc = h.action == "spell" and (CC.SpellName(h.value) or ("Spell #" .. tostring(h.value))) or "Macro"
-		if h.action == "spell" then
+	W.Header(s, "Your keys")
+	W.List(s, {
+		items = function() return HC:List() end,
+		empty = "No hover-cast keys yet. Add one below.",
+		rowHeight = 40,
+		icon = function(h) return h.action == "spell" and (CC.SpellIcon(h.value) or QUESTION) or nil end,
+		-- the key on top, then the spell and who it lands on
+		title = function(h) return HC.Describe(h.key) end,
+		color = function() return T.accent end,
+		detail = function(h)
+			if h.action ~= "spell" then return "Macro" end
 			local chain = { (h.side == "harm" and "enemy" or h.side == "any" and "anyone" or "friend") .. " under the mouse" }
 			if h.fallback ~= false then chain[#chain + 1] = "target" end
 			if h.self and h.side ~= "harm" then chain[#chain + 1] = "you" end
-			local c = table.concat(chain, ", then ")
-			who:SetText(c:sub(1, 1):upper() .. c:sub(2))
-		else
-			what:ClearAllPoints()
-			what:SetPoint("LEFT", 158, 0)
-			what:SetPoint("RIGHT", -90, 0)
-		end
-		what:SetText(desc)
-		local del = W.Button(row, "Remove", function()
-			HC:Remove(i)
+			local name = CC.SpellName(h.value) or ("Spell #" .. tostring(h.value))
+			return name .. ": " .. table.concat(chain, ", then ")
+		end,
+		buttons = { { label = "Remove", width = 76, style = "danger", onClick = function(h)
+			for i, other in ipairs(HC:List()) do
+				if other == h then HC:Remove(i) break end
+			end
 			O:RebuildPage("hovercast")
-		end, 76, "danger")
-		del:SetHeight(22)
-		del:SetPoint("RIGHT", -6, 0)
-		s:Add(row, h.action == "spell" and 40 or 32, 4)
-	end
+		end } },
+	})
 
 	W.Header(s, "Cast on me", "A friendly spell lands on you when nobody fitting is under the mouse and you have no fitting target.",
 		{ "self cast", "self", "myself", "fallback", "cast on me" })
@@ -110,14 +85,17 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 	W.Header(s, "Add a hover-cast key")
 	draft = { key = nil, action = "spell", value = nil, fallback = true, side = "help", self = ns.db.general.hoverCastSelf ~= false, macro = "" }
 
+	-- a setting row: "Key" on the left, the button that records it on the right
 	local keyRow = CreateFrame("Frame")
+	keyRow:SetParent(s.parent)
+	keyRow.eluiRow = true
 	local keyLabel = W.Text(keyRow, T.font, T.text)
-	keyLabel:SetPoint("TOPLEFT")
+	keyLabel:SetPoint("LEFT")
 	keyLabel:SetText("Key")
 	local capture = KeyCapture(function(combo) draft.key = combo end)
 	capture:SetParent(keyRow)
-	capture:SetPoint("TOPLEFT", 0, -18)
-	s:Add(keyRow, 46)
+	capture:SetPoint("RIGHT")
+	s:Add(keyRow, 40, 0)
 
 	W.Dropdown(s, { label = "Who it's for",
 		desc = "Friend for heals and buffs, enemy for damage, either for spells that do both (Holy Shock, Dispel Magic).",
@@ -141,25 +119,19 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 		set = function(v) draft.value = v; draft.action = "spell" end })
 
 	local feedback -- the line under the add button (made below)
-	local spellRow = CreateFrame("Frame")
-	local spellLabel = W.Text(spellRow, T.font, T.text)
-	spellLabel:SetPoint("TOPLEFT")
-	spellLabel:SetText("...or type a spell name or ID and press Enter")
-	local spellBox = W.EditBox(spellRow, 300, 24)
-	spellBox:SetPoint("TOPLEFT", 0, -18)
-	spellBox:SetScript("OnEnterPressed", function(self)
-		local ids = ns.Auras:ResolveSpells(self:GetText())
-		if ids[1] then
-			draft.value = ids[#ids]
-			draft.action = "spell"
-			feedback.text:SetText(" ")
-			s:RefreshAll()
-		else
-			feedback.text:SetText("|cffff7070No spell found. Type a spell you know, like Flash Heal, or its ID, like 2061.|r")
-		end
-		self:ClearFocus()
-	end)
-	s:Add(spellRow, 44)
+	W.Input(s, { label = "...or type a spell name or ID", desc = "Press Enter to pick it.", placeholder = "Flash Heal, or 2061",
+		onEnter = function(text)
+			local ids = ns.Auras:ResolveSpells(text)
+			if ids[1] then
+				draft.value = ids[#ids]
+				draft.action = "spell"
+				feedback.text:SetText(" ")
+				s:RefreshAll()
+			else
+				feedback.text:SetText("|cffff7070No spell found. Type a spell you know, like Flash Heal, or its ID, like 2061.|r")
+			end
+		end,
+	})
 
 	W.Toggle(s, { label = "If nobody fitting is under the mouse, cast on my target",
 		get = function() return draft.fallback end, set = function(v) draft.fallback = v end })
@@ -167,7 +139,7 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 		disabled = function() return draft.side == "harm" end,
 		get = function() return draft.self and draft.side ~= "harm" end, set = function(v) draft.self = v end })
 
-	local add = W.Button(nil, "Add hover-cast key", function()
+	W.AddButton(s, W.Button(nil, "Add hover-cast key", function()
 		if not draft.key then
 			feedback.text:SetText("|cffff7070Click the key box and press a key first.|r")
 			return
@@ -179,7 +151,6 @@ O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
 		HC:Add({ key = draft.key, action = "spell", value = draft.value, fallback = draft.fallback, side = draft.side,
 			self = draft.self and draft.side ~= "harm" })
 		O:RebuildPage("hovercast")
-	end, 170, "accent")
-	s:Add(add, 26)
+	end, 170, "accent"))
 	feedback = W.Note(s, " ")
 end)

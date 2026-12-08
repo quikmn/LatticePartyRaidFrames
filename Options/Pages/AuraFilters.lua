@@ -2,46 +2,26 @@ local _, ns = ...
 local W, O, U, T = ns.Widgets, ns.Options, ns.Util, ns.Theme
 local A, CC = ns.Auras, ns.ClickCast
 
-local function rgba(c) return c[1], c[2], c[3], c[4] or 1 end
-
 local function Rebuild() O:RebuildPage("aurafilters") end
 
--- One list entry: icon, name, ID, and buttons to move or remove it.
-local function EntryRow(s, e)
-	local row = CreateFrame("Frame")
-	local bg = U.Solid(row, "BACKGROUND", rgba(T.surface))
-	bg:SetAllPoints()
-	local icon = row:CreateTexture(nil, "ARTWORK")
-	icon:SetSize(16, 16)
-	icon:SetPoint("LEFT", 8, 0)
-	icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	icon:SetTexture(CC.SpellIcon(e.id) or "Interface\\Icons\\INV_Misc_QuestionMark")
-	local name = W.Text(row, T.font, T.text)
-	name:SetPoint("LEFT", 32, 0)
-	name:SetPoint("RIGHT", -200, 0)
-	name:SetWordWrap(false)
-	name:SetText(e.name .. "  |cff8d94a3" .. e.id .. "|r")
-	local other = e.mode == "show" and "hide" or "show"
-	local move = W.Button(row, other == "hide" and "Never show" or "Always show", function()
-		A:SetListMode(e.id, other)
-		Rebuild()
-	end, 100)
-	move:SetHeight(20)
-	move:SetPoint("RIGHT", -82, 0)
-	local del = W.Button(row, "Remove", function()
-		A:SetListMode(e.id, nil)
-		Rebuild()
-	end, 70, "danger")
-	del:SetHeight(20)
-	del:SetPoint("RIGHT", -6, 0)
-	s:Add(row, 26, 4)
-end
-
-local function ListSection(s, mode, title, sub)
+-- One list: icon, name and ID per aura, buttons to move it to the other list or take it off.
+local function ListSection(s, mode, title)
 	local entries = A:ListEntries(mode)
-	W.Header(s, title .. " (" .. #entries .. ")", sub)
-	if #entries == 0 then W.Note(s, "Nothing here yet.") end
-	for _, e in ipairs(entries) do EntryRow(s, e) end
+	W.Header(s, title .. " (" .. #entries .. ")")
+	local other = mode == "show" and "hide" or "show"
+	W.List(s, {
+		items = function() return entries end,
+		empty = "Nothing here yet.",
+		icon = function(e) return CC.SpellIcon(e.id) or "Interface\\Icons\\INV_Misc_QuestionMark" end,
+		title = function(e) return e.name end,
+		detail = function(e) return tostring(e.id) end,
+		titleWidth = 180,
+		buttons = {
+			{ label = other == "hide" and "Never show" or "Always show", width = 100,
+				onClick = function(e) A:SetListMode(e.id, other); Rebuild() end },
+			{ label = "Remove", width = 76, style = "danger", onClick = function(e) A:SetListMode(e.id, nil); Rebuild() end },
+		},
+	})
 end
 
 O:RegisterPage("aurafilters", "Aura filters", nil, function(s)
@@ -52,15 +32,14 @@ O:RegisterPage("aurafilters", "Aura filters", nil, function(s)
 	W.Note(s, "Buffs always work. For debuffs on friendly players the game only lets addons pick out a few spells by ID (such as Recently Bandaged); other debuffs keep showing as usual.", T.muted)
 
 	-- Add by name or ID
+	local status
 	local row = CreateFrame("Frame")
-	local box = W.EditBox(row, 220, 24)
+	local box = W.EditBox(row, 180, 26)
 	box:SetPoint("LEFT")
-	local status = W.Text(row, T.fontSmall + 1, T.muted)
 	local function add(mode)
-		local text = box:GetText()
-		local ids = A:ResolveSpells(text)
+		local ids = A:ResolveSpells(box:GetText())
 		if #ids == 0 then
-			status:SetText("|cffef5d5dNo spell found. Type a spell you know, like Flurry, or its ID, like 12966.|r")
+			status.text:SetText("|cffef5d5dNo spell found. Type a spell you know, like Flurry, or its ID, like 12966.|r")
 			return
 		end
 		for _, id in ipairs(ids) do A:SetListMode(id, mode, true) end
@@ -72,25 +51,21 @@ O:RegisterPage("aurafilters", "Aura filters", nil, function(s)
 	show:SetPoint("LEFT", box, "RIGHT", 8, 0)
 	local hide = W.Button(row, "Never show", function() add("hide") end, 110)
 	hide:SetPoint("LEFT", show, "RIGHT", 6, 0)
-	status:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -6)
 	box:SetScript("OnEnterPressed", function() add("hide") end)
 	W.Tooltip(box, "Spell name or ID", "A name you know picks up every rank. Several IDs can be separated by commas. Enter adds it to Never show.")
-	s:Add(row, 40)
+	s:Add(row, 26, 6)
+	status = W.Note(s, " ")
 
 	-- Pick from a player
-	local pickRow = CreateFrame("Frame")
-	local pickStatus = W.Text(pickRow, T.fontSmall + 1, T.muted)
-	local pick = W.Button(pickRow, "Pick from my target", function()
+	local pickStatus
+	W.AddButton(s, W.Button(nil, "Pick from my target", function()
 		local unit = UnitExists("target") and UnitCanAssist("player", "target") and "target" or "player"
 		local list, err = A:CurrentAuras(unit)
-		if not list then pickStatus:SetText("|cffef5d5d" .. err .. "|r") return end
-		if #list == 0 then pickStatus:SetText("No auras on " .. (unit == "player" and "you" or "your target") .. " right now.") return end
+		if not list then pickStatus.text:SetText("|cffef5d5d" .. err .. "|r") return end
+		if #list == 0 then pickStatus.text:SetText("No auras on " .. (unit == "player" and "you" or "your target") .. " right now.") return end
 		ns.UnitMenu:OpenAuras(unit)
-	end, 170)
-	pick:SetPoint("LEFT")
-	pickStatus:SetPoint("LEFT", pick, "RIGHT", 10, 0)
-	pickStatus:SetText("Lists your target's auras, or your own when you have no friendly target.")
-	s:Add(pickRow, 26)
+	end, 170))
+	pickStatus = W.Note(s, "Lists your target's auras, or your own when you have no friendly target.")
 
 	ListSection(s, "show", "Always show", nil)
 	ListSection(s, "hide", "Never show", nil)
@@ -98,17 +73,9 @@ O:RegisterPage("aurafilters", "Aura filters", nil, function(s)
 	-- Share
 	W.Header(s, "Share", "Plain text, one per line: |cffffffffshow 10060|r or |cffffffffhide Flurry|r. Lines starting with # are ignored.",
 		{ "export", "import", "copy", "paste", "reset" })
-	local area = W.TextArea(nil, 520, 110)
+	local area = W.TextArea(s.parent, s.width, 110)
 	s:Add(area, 110)
 	local msg
-	local ioRow = CreateFrame("Frame")
-	local exp = W.Button(ioRow, "Export", function()
-		area.box:SetText(A:ExportLists())
-		area.box:HighlightText()
-		area.box:SetFocus()
-		msg.text:SetText("|cff62cf88The list is selected in the box. Press Ctrl+C to copy it.|r")
-	end, 80)
-	exp:SetPoint("LEFT")
 	local function import(replace)
 		local n, bad = A:ImportLists(area.box:GetText(), replace)
 		if n == 0 then
@@ -122,12 +89,18 @@ O:RegisterPage("aurafilters", "Aura filters", nil, function(s)
 		ns:Printf("Aura filters: %d spell(s) %s.%s", n, replace and "now make up the lists" or "added", skipped)
 		Rebuild()
 	end
-	local addBtn = W.Button(ioRow, "Add from text", function() import(false) end, 120)
-	addBtn:SetPoint("LEFT", exp, "RIGHT", 6, 0)
-	local repl = W.ConfirmButton(ioRow, "Replace with text", function() import(true) end, 156)
-	repl:SetPoint("LEFT", addBtn, "RIGHT", 6, 0)
-	local reset = W.ConfirmButton(ioRow, "Reset to defaults", function() A:ResetLists(); Rebuild() end, 170)
-	reset:SetPoint("LEFT", repl, "RIGHT", 6, 0)
-	s:Add(ioRow, 26)
+	W.ButtonRow(s, { search = false,
+		{ label = "Export", width = 100, onClick = function()
+			area.box:SetText(A:ExportLists())
+			area.box:HighlightText()
+			area.box:SetFocus()
+			msg.text:SetText("|cff62cf88The list is selected in the box. Press Ctrl+C to copy it.|r")
+		end },
+		{ label = "Add from text", width = 130, onClick = function() import(false) end },
+	})
+	W.ButtonRow(s, { search = false,
+		{ label = "Replace with text", width = 160, confirm = true, onClick = function() import(true) end },
+		{ label = "Reset to defaults", width = 160, confirm = true, onClick = function() A:ResetLists(); Rebuild() end },
+	})
 	msg = W.Note(s, " ")
 end)

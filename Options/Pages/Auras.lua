@@ -42,12 +42,11 @@ local function IndicatorEditor(s, index)
 	W.Slider(s, Bind(base .. ".size", "auras", { label = "Size", min = 4, max = 30, step = 1, disabled = off }))
 	W.Toggle(s, Bind(base .. ".swipe", "auras", { label = "Show time left as a swipe", keywords = { "cooldown", "spiral", "timer", "duration" }, disabled = off }))
 	Pos(s, base, false, off)
-	local del = W.ConfirmButton(nil, "Remove indicator", function()
+	W.AddButton(s, W.ConfirmButton(nil, "Remove indicator", function()
 		table.remove(ns.db.auras.indicators, index)
 		ns.Auras:Refresh()
 		O:RebuildPage("auras")
-	end, 180)
-	s:Add(del, 26)
+	end, 180))
 end
 
 -- Advanced: more spells by name or ID in the raid buff row. Hiding one is the Aura filters' "Never show".
@@ -55,46 +54,36 @@ local function RaidBuffExtras(s)
 	local cfg = ns.db.auras.raidbuffs
 	cfg.extra = cfg.extra or {}
 	W.Note(s, "Want another buff in the row, like Thorns or Blessing of Sanctuary? Add it here. To keep one out, put it on |cffffffffNever show|r on the Aura filters page.", T.muted)
-	local row = CreateFrame("Frame")
-	local box = W.EditBox(row, 220, 24)
-	box:SetPoint("LEFT")
-	local status = W.Text(row, T.fontSmall + 1, T.muted)
-	local add = W.Button(row, "Also show", function()
-		local ids = ns.Auras:ResolveSpells(box:GetText())
-		if #ids == 0 then
-			status:SetText("|cffef5d5dNo spell found. Type a spell you know, or its ID, like 467 for Thorns.|r")
-			return
-		end
-		local have = {}
-		for _, id in ipairs(cfg.extra) do have[id] = true end
-		for _, id in ipairs(ids) do if not have[id] then cfg.extra[#cfg.extra + 1] = id end end
-		box:SetText("")
-		ns:ApplySettings("auras")
-		O:RebuildPage("auras")
-	end, 100)
-	add:SetPoint("LEFT", box, "RIGHT", 8, 0)
-	status:SetPoint("LEFT", add, "RIGHT", 10, 0)
-	box:SetScript("OnEnterPressed", function() add:Click() end)
-	s:Add(row, 26)
-	if #cfg.extra > 0 then
-		local names = {}
-		for _, id in ipairs(cfg.extra) do
-			local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)
-			names[#names + 1] = (name or "Spell") .. " (" .. id .. ")"
-		end
-		local clearRow = CreateFrame("Frame")
-		local text = W.Text(clearRow, T.fontSmall + 1, T.text)
-		text:SetPoint("LEFT")
-		text:SetText("Also shown: " .. table.concat(names, ", "))
-		local clear = W.Button(clearRow, "Clear", function()
-			wipe(cfg.extra)
+	local status
+	W.Input(s, { placeholder = "Spell name or ID", width = 220,
+		button = { label = "Also show", width = 100, onClick = function(text, box)
+			local ids = ns.Auras:ResolveSpells(text)
+			if #ids == 0 then
+				status.text:SetText("|cffef5d5dNo spell found. Type a spell you know, or its ID, like 467 for Thorns.|r")
+				return
+			end
+			local have = {}
+			for _, id in ipairs(cfg.extra) do have[id] = true end
+			for _, id in ipairs(ids) do if not have[id] then cfg.extra[#cfg.extra + 1] = id end end
+			box:SetText("")
 			ns:ApplySettings("auras")
 			O:RebuildPage("auras")
-		end, 70, "danger")
-		clear:SetPoint("RIGHT", -6, 0)
-		text:SetPoint("RIGHT", clear, "LEFT", -8, 0)
-		text:SetJustifyH("LEFT")
-		s:Add(clearRow, 24)
+		end },
+		onEnter = function(text, box) box:GetParent().button:Click() end,
+	})
+	status = W.Note(s, " ")
+	if #cfg.extra > 0 then
+		W.List(s, {
+			items = function() return cfg.extra end,
+			icon = function(id) return C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id) or nil end,
+			title = function(id) return (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or "Spell" end,
+			detail = function(id) return tostring(id) end,
+			buttons = { { label = "Remove", width = 76, style = "danger", onClick = function(id)
+				for i = #cfg.extra, 1, -1 do if cfg.extra[i] == id then table.remove(cfg.extra, i) end end
+				ns:ApplySettings("auras")
+				O:RebuildPage("auras")
+			end } },
+		})
 	end
 end
 
@@ -240,45 +229,37 @@ O:RegisterPage("auras", "Auras", nil, function(s)
 		{ "indicator", "preset", "class", "hot", "square", "marker", "renew" })
 	W.Note(s, "Type a spell name you know (all ranks are picked up from your spellbook) or spell IDs separated by commas. Works for buffs only: the game doesn't let addons pick out specific debuffs on friendly players.")
 
-	local row = CreateFrame("Frame")
-	local box = W.EditBox(row, 260, 24)
-	box:SetPoint("LEFT")
-	local status = W.Text(row, T.fontSmall + 1, T.muted)
-	local add = W.Button(row, "Add indicator", function()
-		local text = box:GetText()
-		local ids = ns.Auras:ResolveSpells(text)
-		if #ids == 0 then
-			status:SetText("|cffff7070No spell found. Type a spell you know, like Renew, or its ID, like 139.|r")
-			return
-		end
-		local name = tonumber((text:match("^%s*([^,]+)") or "")) and ("Spell " .. ids[1]) or text:match("^%s*([^,]+)")
-		ns.Auras:AddIndicator(name, ids)
-		box:SetText("")
-		O:RebuildPage("auras")
-	end, 130, "accent")
-	add:SetPoint("LEFT", box, "RIGHT", 8, 0)
-	status:SetPoint("LEFT", add, "RIGHT", 10, 0)
-	box:SetScript("OnEnterPressed", function() add:Click() end)
-	s:Add(row, 26)
+	local status
+	W.Input(s, { placeholder = "Spell name or IDs, like Renew", width = 220,
+		button = { label = "Add indicator", width = 120, style = "accent", onClick = function(text, box)
+			local ids = ns.Auras:ResolveSpells(text)
+			if #ids == 0 then
+				status.text:SetText("|cffff7070No spell found. Type a spell you know, like Renew, or its ID, like 139.|r")
+				return
+			end
+			local name = tonumber((text:match("^%s*([^,]+)") or "")) and ("Spell " .. ids[1]) or text:match("^%s*([^,]+)")
+			ns.Auras:AddIndicator(name, ids)
+			box:SetText("")
+			O:RebuildPage("auras")
+		end },
+		onEnter = function(text, box) box:GetParent().button:Click() end,
+	})
+	status = W.Note(s, " ")
 
 	local _, class = UnitClass("player")
 	if ns.Auras.PRESETS[class] then
-		local presetRow = CreateFrame("Frame")
-		local presetStatus = W.Text(presetRow, T.fontSmall + 1, T.muted)
-		local preset = W.Button(presetRow, "Add my class's HoTs and shields", function()
-			local added, skipped = ns.Auras:AddClassPresets()
+		local names = {}
+		for _, entry in ipairs(ns.Auras.PRESETS[class]) do names[#names + 1] = type(entry) == "table" and entry.name or entry end
+		local presetStatus
+		W.AddButton(s, W.Button(nil, "Add my class's HoTs and shields", function()
+			local added = ns.Auras:AddClassPresets()
 			if #added == 0 then
-				presetStatus:SetText("|cffffcc66Nothing new to add (already added, or not learned yet).|r")
+				presetStatus.text:SetText("|cffffcc66Nothing new to add (already added, or not learned yet).|r")
 				return
 			end
 			O:RebuildPage("auras")
-		end, 240)
-		preset:SetPoint("LEFT")
-		presetStatus:SetPoint("LEFT", preset, "RIGHT", 10, 0)
-		local names = {}
-		for _, entry in ipairs(ns.Auras.PRESETS[class]) do names[#names + 1] = type(entry) == "table" and entry.name or entry end
-		presetStatus:SetText(table.concat(names, ", "))
-		s:Add(presetRow, 26)
+		end, 240))
+		presetStatus = W.Note(s, table.concat(names, ", "))
 	end
 
 	for i = 1, #ns.db.auras.indicators do

@@ -98,7 +98,7 @@ O:RegisterPage("appearance", "Appearance", nil, function(s)
 	function move:Refresh()
 		self:SetText(ns.Mover:IsSolo("fiveSecond") and "Lock the bar" or "Move the bar")
 	end
-	s:Add(move, 26)
+	W.AddButton(s, move)
 	W.Note(s, "Or click |cffffffffUnlock frames|r at the bottom left: the bar moves with everything else.")
 	W.Toggle(s, Bind("appearance.fiveSecond.widget.combatOnly", "appearance", {
 		label = "Only in combat", keywords = { "5sr", "bar", "combat", "only in combat", "out of combat", "hide" }, disabled = noBar,

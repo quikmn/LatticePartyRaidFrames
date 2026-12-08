@@ -732,6 +732,50 @@ step("options window: every page builds", function()
 	ns.Options:Toggle()
 end)
 
+step("options window: a family window that drags from its title bar; every page opens, with its line icon", function()
+	local app = ns.app
+	ns.Options:Open("general")
+	local f = LatticeOptionsWindow
+	check(f == app.window and f:IsShown(), "not the EverlookUI app window")
+	local bar = f.titleBar
+	check(bar and bar.title:GetText() == "Lattice", "no title bar with the name")
+	local moved, stopped
+	rawset(f, "StartMoving", function() moved = true end)
+	rawset(f, "StopMovingOrSizing", function() stopped = true end)
+	bar:GetScript("OnDragStart")(bar)
+	bar:GetScript("OnDragStop")(bar)
+	check(moved and stopped, "dragging the title bar doesn't move the window")
+	moved = nil
+	f:GetScript("OnDragStart")(f) -- an empty area of the window
+	check(moved, "dragging the window doesn't move it")
+	rawset(f, "StartMoving", nil)
+	rawset(f, "StopMovingOrSizing", nil)
+	check(f:GetWidth() <= 680, "window wider than it needs to be: " .. tostring(f:GetWidth()))
+	local want = { general = "gear", layout = "grid", appearance = "palette", auras = "sparkle", aurafilters = "funnel",
+		clickcast = "mouse", hovercast = "cursor", profiles = "user" }
+	for _, id in ipairs({ "general", "layout", "appearance", "auras", "aurafilters", "clickcast", "hovercast", "profiles" }) do
+		ns.Options:ShowPage(id)
+		local s = app.sections[id]
+		check(app.current == id and s.scroll and s.scroll:IsShown(), "page didn't open: " .. id)
+		check(s.icon == want[id], "page icon: " .. id .. " = " .. tostring(s.icon))
+		local b = f.navButtons[id]
+		check(b and b.icon:IsShown() and b.bg:IsShown(), "sidebar row not lit or without its icon: " .. id)
+		for other, ob in pairs(f.navButtons) do
+			if other ~= id then check(not ob.bg:IsShown(), "two pages lit: " .. id .. ", " .. other) end
+		end
+	end
+	-- the tools: Preview and Unlock follow the state; AI help and Report a bug are quiet links
+	local labels = {}
+	for _, b in ipairs(f.footer) do labels[#labels + 1] = b:GetText() end
+	check(table.concat(labels, ",") == "Preview frames,Unlock frames,Report a bug", "tools: " .. table.concat(labels, ","))
+	ns.TestMode:Start(5)
+	check(f.footer[1]:GetText() == "Stop preview", "preview link doesn't follow the preview")
+	ns.TestMode:Stop()
+	check(f.footer[1]:GetText() == "Preview frames", "preview link didn't come back")
+	ns.Options:Toggle()
+	check(not f:IsShown(), "toggle didn't close it")
+end)
+
 step("options search: finds controls on every page, live, and puts them back", function()
 	local O = ns.Options
 	O:Open("general")
@@ -745,7 +789,7 @@ step("options search: finds controls on every page, live, and puts them back", f
 	check(slider:GetParent() == f.results.child, "control not listed in the results")
 	check(#O:Search("FRAMES show lattice") >= 1, "multi-word search")
 	local seen = {}
-	for _, e in ipairs(O:SearchEntries()) do seen[e.page.id] = true end
+	for _, e in ipairs(O:SearchEntries()) do seen[e.sectionId] = true end
 	check(seen.general and seen.appearance and seen.layout, "pages not indexed")
 	-- a toggle in the results works
 	results = O:Search("fade players out of range")
@@ -758,7 +802,7 @@ step("options search: finds controls on every page, live, and puts them back", f
 	O:Search("zzqqxx")
 	check(f.results.empty:IsShown(), "no 'nothing matches' text")
 	O:Search("")
-	check(slider:GetParent() == slider.searchSlot.stack.parent, "control not given back")
+	check(slider:GetParent() ~= f.results.child and not slider.stackEntry.borrowed, "control not given back")
 	-- Ctrl+F focuses; Escape clears, then closes
 	MOCK.mods.ctrl = true
 	local focused
@@ -775,7 +819,7 @@ step("options search: finds controls on every page, live, and puts them back", f
 	O:Search("opacity out")
 	local row = f.results.paths[1]
 	row:GetScript("OnClick")(row)
-	check(not f.results:IsShown() and slider.searchFlash and slider.searchFlash:IsShown(), "jump didn't open the page and light it up")
+	check(not f.results:IsShown() and slider.eluiFlash and slider.eluiFlash:IsShown(), "jump didn't open the page and light it up")
 	f:GetScript("OnKeyDown")(f, "ESCAPE")
 	check(not f:IsShown(), "second Escape should close")
 	-- a page rebuilt during a search stays searchable
@@ -1159,7 +1203,7 @@ step("hover-casting: \"cast on me\" is on for new keys in a fresh profile, off i
 	O:StopSearch()
 	local draftSwitch, setting
 	for _, e in ipairs(O:SearchEntries()) do
-		if e.page.id == "hovercast" and e.info.label == "If there's still nobody, cast on me (friendly spells only)" then draftSwitch = e.frame end
+		if e.sectionId == "hovercast" and e.info.label == "If there's still nobody, cast on me (friendly spells only)" then draftSwitch = e.frame end
 		if e.info.label == "New keys cast on me when nobody else fits" then setting = e.frame end
 	end
 	check(draftSwitch and setting, "hover-cast page controls missing")
@@ -1202,8 +1246,7 @@ step("AI help: /lattice ai lists the window's settings by page, per layout, and 
 	ns.Options:Open("general")
 	local b = LatticeOptionsWindow.aiButton
 	check(b, "no AI help button in the settings window")
-	local r, g, bl = b.bg:GetVertexColor()
-	check(not (r == ns.Theme.accent[1] and g == ns.Theme.accent[2] and bl == ns.Theme.accent[3]), "the AI help button is a gold/primary one")
+	check(b.def and b.def.style ~= "accent", "the AI help button is a gold/primary one")
 	b:GetScript("OnClick")(b)
 	check(f:IsShown() and LatticeOptionsWindow:IsShown(), "the button didn't open AI help, or closed the settings window")
 	f:Hide()

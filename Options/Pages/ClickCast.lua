@@ -58,38 +58,22 @@ O:RegisterPage("clickcast", "Click-casting", nil, function(s)
 	end
 
 	-- Current bindings
-	local list = ns.char.bindings
-	if #list == 0 then
-		W.Note(s, "No bindings yet. Add one below.")
-	end
-	for i, b in ipairs(list) do
-		local row = CreateFrame("Frame")
-		local bg = U.Solid(row, "BACKGROUND", rgba(T.surface))
-		bg:SetAllPoints()
-		local key = W.Text(row, T.font, T.accent)
-		key:SetPoint("LEFT", 10, 0)
-		key:SetWidth(170)
-		key:SetWordWrap(false)
-		key:SetText(CC.Describe(b))
-		local icon = row:CreateTexture(nil, "ARTWORK")
-		icon:SetSize(18, 18)
-		icon:SetPoint("LEFT", 186, 0)
-		local tex = b.action == "spell" and CC.SpellIcon(b.value)
-		icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
-		icon:SetShown(b.action == "spell")
-		local what = W.Text(row, T.font, T.text)
-		what:SetPoint("LEFT", 210, 0)
-		what:SetPoint("RIGHT", -90, 0)
-		what:SetWordWrap(false)
-		what:SetText(CC.DescribeAction(b))
-		local del = W.Button(row, "Remove", function()
-			CC:Remove(i)
+	W.Header(s, "Your bindings")
+	W.List(s, {
+		items = function() return ns.char.bindings end,
+		empty = "No bindings yet. Add one below.",
+		icon = function(b) return b.action == "spell" and (CC.SpellIcon(b.value) or "Interface\\Icons\\INV_Misc_QuestionMark") or nil end,
+		title = function(b) return CC.Describe(b) end,
+		color = function() return T.accent end,
+		detail = function(b) return CC.DescribeAction(b) end,
+		titleWidth = 150,
+		buttons = { { label = "Remove", width = 76, style = "danger", onClick = function(b)
+			for i, other in ipairs(ns.char.bindings) do
+				if other == b then CC:Remove(i) break end
+			end
 			O:RebuildPage("clickcast")
-		end, 76, "danger")
-		del:SetHeight(22)
-		del:SetPoint("RIGHT", -6, 0)
-		s:Add(row, 32, 4)
-	end
+		end } },
+	})
 
 	-- Add form
 	W.Header(s, "Add a binding")
@@ -109,36 +93,31 @@ O:RegisterPage("clickcast", "Click-casting", nil, function(s)
 		get = function() return draft.value end,
 		set = function(v) draft.value = v; draft.action = "spell"; s:RefreshAll() end })
 
-	local spellRow = CreateFrame("Frame")
-	local spellLabel = W.Text(spellRow, T.font, T.text)
-	spellLabel:SetPoint("TOPLEFT")
-	spellLabel:SetText("...or type a spell name or ID and press Enter")
-	local spellBox = W.EditBox(spellRow, 300, 24)
-	spellBox:SetPoint("TOPLEFT", 0, -18)
-	spellBox:SetScript("OnEnterPressed", function(self)
-		local ids = ns.Auras:ResolveSpells(self:GetText())
-		if ids[1] then
-			draft.value = ids[#ids] -- last match is usually the highest rank
-			draft.action = "spell"
-			feedback.text:SetText(" ")
-			s:RefreshAll()
-		else
-			feedback.text:SetText("|cffff7070No spell found. Type a spell you know, like Renew, or its ID, like 139.|r")
-		end
-		self:ClearFocus()
-	end)
-	s:Add(spellRow, 44)
+	W.Input(s, { label = "...or type a spell name or ID", desc = "Press Enter to pick it.", placeholder = "Renew, or 139",
+		onEnter = function(text)
+			local ids = ns.Auras:ResolveSpells(text)
+			if ids[1] then
+				draft.value = ids[#ids] -- last match is usually the highest rank
+				draft.action = "spell"
+				feedback.text:SetText(" ")
+				s:RefreshAll()
+			else
+				feedback.text:SetText("|cffff7070No spell found. Type a spell you know, like Renew, or its ID, like 139.|r")
+			end
+		end,
+	})
 
 	local macroRow = CreateFrame("Frame")
+	macroRow:SetParent(s.parent)
 	local macroLabel = W.Text(macroRow, T.font, T.text)
 	macroLabel:SetPoint("TOPLEFT")
 	macroLabel:SetText("Macro text, for Run macro (@mouseover is the player you clicked)")
-	local macro = W.TextArea(macroRow, 420, 60)
-	macro:SetPoint("TOPLEFT", 0, -18)
+	local macro = W.TextArea(macroRow, s.width, 60)
+	macro:SetPoint("TOPLEFT", 0, -20)
 	macro.box:SetScript("OnTextChanged", function(self) draft.macro = self:GetText() end)
 	s:Add(macroRow, 82)
 
-	local addBtn = W.Button(nil, "Add binding", function()
+	W.AddButton(s, W.Button(nil, "Add binding", function()
 		local binding = { button = draft.button, mods = draft.mods, action = draft.action }
 		if draft.action == "spell" then
 			if not draft.value then
@@ -155,8 +134,7 @@ O:RegisterPage("clickcast", "Click-casting", nil, function(s)
 		end
 		CC:Add(binding)
 		O:RebuildPage("clickcast")
-	end, 140, "accent")
-	s:Add(addBtn, 26)
+	end, 140, "accent"))
 	feedback = W.Note(s, " ")
 	W.Note(s, "Adding a binding to a button and modifier that's already used replaces the old one.")
 end)

@@ -100,86 +100,14 @@ end)
 ------------------------------------------------------------------------
 -- Slash commands
 ------------------------------------------------------------------------
--- Feedback link. Addons can't open a browser, so show the link selected in a box to copy.
--- Our own small window, not a StaticPopup: StaticPopupDialogs and the popup frames
--- are Blizzard's, and touching them from an addon taints Blizzard's own dialogs and
--- windows (secret-value errors when closing the character sheet and the like).
-ns.FEEDBACK_URL = "https://everlookdb.com/lattice.html#feedback"
-local feedback
-
-local function FeedbackWindow()
-	local W, T, U = ns.Widgets, ns.Theme, ns.Util
-	local function rgba(c) return c[1], c[2], c[3], c[4] or 1 end
-	local f = CreateFrame("Frame", "LatticeFeedbackWindow", UIParent)
-	f:SetSize(380, 132)
-	f:SetPoint("TOP", 0, -160)
-	f:SetFrameStrata("DIALOG")
-	f:SetToplevel(true)
-	f:SetClampedToScreen(true)
-	f:EnableMouse(true)
-	f:Hide()
-	U.Solid(f, "BACKGROUND", rgba(T.bg)):SetAllPoints()
-	U.Border(f, 1, rgba(T.border))
-
-	local text = W.Text(f, T.font, T.text)
-	text:SetPoint("TOPLEFT", 16, -14)
-	text:SetPoint("TOPRIGHT", -16, -14)
-	text:SetJustifyH("CENTER")
-	text:SetText("Report a bug or suggest an idea.\nPress Ctrl+C to copy the link, then paste it in your browser.")
-
-	local box = W.EditBox(f, 348, 24)
-	box:SetPoint("TOP", 0, -54)
-	box:SetScript("OnTextChanged", function(self)
-		if self:GetText() ~= ns.FEEDBACK_URL then
-			self:SetText(ns.FEEDBACK_URL)
-			self:HighlightText()
-		end
-	end)
-	box:SetScript("OnEnterPressed", function() f:Hide() end)
-	box:SetScript("OnEscapePressed", function() f:Hide() end)
-	f.box = box
-
-	local close = W.Button(f, CLOSE or "Close", function() f:Hide() end, 100)
-	close:SetPoint("BOTTOM", 0, 14)
-
-	f:SetScript("OnShow", function()
-		box:SetText(ns.FEEDBACK_URL)
-		box:SetFocus()
-		box:HighlightText()
-	end)
-	f:SetScript("OnHide", function() box:ClearFocus() end)
-	W.CloseOnEscape(f)
-	return f
-end
-
-function ns.ShowFeedback()
-	feedback = feedback or FeedbackWindow()
-	feedback:Show()
-	return feedback
-end
-
--- /lattice (also /lat): the chat-command pattern every EverlookDB addon shares, from EverlookUI. Lattice keeps its own
--- settings window (Options/Window.lua), so the app's window calls go there.
-local EUI = LibStub and LibStub("EverlookUI-1", true)
-local app = EUI:NewApp({
-	name = "Lattice", addon = ADDON, slash = "/lattice", aliases = { "/lat" },
-	tagline = "Party and raid frames. Ctrl+Alt+Right-click a frame: tank choice and aura picker.",
-	aiAbout = "Lattice draws party and raid frames for WoW Forever: health, power, auras and dispel highlights, click-casting "
-		.. "and hover-casting, tank frames and profiles. Its settings window opens with /lattice; every setting below can also be "
-		.. "changed with a chat command.",
-	siteURL = "https://everlookdb.com/lattice.html", feedbackURL = ns.FEEDBACK_URL,
-	accent = { 0.353, 0.663, 1.0 }, settingsPanel = false,
-})
-ns.app = app
+-- Feedback link: EverlookUI's link window (addons can't open a browser; never a StaticPopup, which taints Blizzard's
+-- dialogs). /lattice (also /lat): the chat-command pattern every EverlookDB addon shares; the app and its settings
+-- window are made in Options/Window.lua.
+local app = ns.app
+function ns.ShowFeedback() return app:ShowFeedback() end
 -- AI help and chat know the settings window's settings (Options/AIHelp.lua); changes made in combat wait for it to end.
 app:ProvideSettings(function() return ns.AIHelp.Settings() end, { combat = "queue" })
 app:AiExtra(function() return ns.AIHelp.Extra() end)
-function app:Refresh() if ns.Options:IsShown() then ns.Options:RefreshCurrent() end end
-function app:Toggle() ns.Options:Toggle() end
-function app:Open() ns.Options:Open() end
-function app:Close() if ns.Options:IsShown() then ns.Options:Toggle() end end
-function app:IsShown() return ns.Options:IsShown() and true or false end
-function app:OpenSearch(text) ns.Options:OpenSearch(text) end
 
 app:Movable({ what = "the frames", get = function() return not ns.Mover:IsUnlocked() end,
 	set = function(locked) ns.Mover:SetUnlocked(not locked) end })

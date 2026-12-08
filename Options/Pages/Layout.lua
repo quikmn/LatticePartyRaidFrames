@@ -56,9 +56,9 @@ O:RegisterPage("layout", "Layout", nil, function(s)
 	W.Header(s, "Arrangement")
 	W.Dropdown(s, L("orientation", {
 		label = "Direction",
-		items = { { value = "VERTICAL", text = "Players top to bottom, groups side by side" },
-			{ value = "HORIZONTAL", text = "Players left to right, groups stacked" } },
-		width = 340,
+		desc = "Players in columns: top to bottom, groups side by side. In rows: left to right, groups stacked.",
+		items = { { value = "VERTICAL", text = "Players in columns" },
+			{ value = "HORIZONTAL", text = "Players in rows" } },
 	}))
 	W.Dropdown(s, L("sortMethod", {
 		label = "Sort players by",
@@ -86,7 +86,6 @@ O:RegisterPage("layout", "Layout", nil, function(s)
 	W.Dropdown(s, L("mode", {
 		label = "Raid style", keywords = { "groups", "grid", "layout" },
 		items = { { value = "groups", text = "One column per raid group" }, { value = "combined", text = "All players in one grid" } },
-		width = 300,
 		disabled = notRaid,
 	}, RAIDS))
 	W.Slider(s, L("groupSpacing", { label = "Gap between groups", keywords = { "spacing", "padding" }, min = 0, max = 40, step = 1, disabled = notRaid }, RAIDS))
@@ -113,9 +112,8 @@ O:RegisterPage("layout", "Layout", nil, function(s)
 
 	W.Header(s, "Position", nil, { "reset", "move", "anchor", "drag" })
 	W.Note(s, "Click |cffffffffUnlock frames|r at the bottom left, then drag the party, raid, pet and tank blocks where you want them.")
-	local reset = W.ConfirmButton(nil, "Reset positions", function()
+	W.AddButton(s, W.ConfirmButton(nil, "Reset positions", function()
 		ns.db.positions = ns.Util.CopyTable(ns.Defaults.positions)
 		ns.Mover:RestoreAll()
-	end, 180)
-	s:Add(reset, 26)
+	end, 180))
 end)

@@ -1,5 +1,10 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The settings window has a new look, the same as the other EverlookDB addons: a title bar to drag it by, an icon for each page, settings grouped in cards and the search at the top. It is narrower too.
+- Switch profiles at the bottom of any page, and Undo (or Ctrl+Z) takes back your last change.
+- Your bindings, hover-cast keys and aura filters show as tidy lists with their spell icons.
+
 ## v0.10.9 (2026-12-08)
 - Frames and their text are a little bigger by default (about 5%).
 - A thin mana bar you had from before (3 or less) now gets the new, thicker height. Change it under Appearance, Power bar height.

@@ -8,21 +8,13 @@ local function ProfileItems()
 	return items
 end
 
--- Text input + button on one row.
-local function InputRow(s, label, buttonText, onSubmit, style)
-	local row = CreateFrame("Frame")
-	local l = W.Text(row, T.font, T.text)
-	l:SetPoint("TOPLEFT")
-	l:SetText(label)
-	local box = W.EditBox(row, 220, 24)
-	box:SetPoint("TOPLEFT", 0, -18)
-	local b = W.Button(row, buttonText, function()
-		onSubmit(box:GetText(), box)
-	end, 120, style)
-	b:SetPoint("LEFT", box, "RIGHT", 8, 0)
-	box:SetScript("OnEnterPressed", function() b:Click() end)
-	s:Add(row, 44)
-	return box
+-- A setting row: the label on the left, a name box and its button on the right (Enter clicks the button).
+local function InputRow(s, label, buttonText, onSubmit, style, keywords, width)
+	local f = W.Input(s, { label = label, keywords = keywords, placeholder = "Name",
+		button = { label = buttonText, width = width or 90, style = style, onClick = function(text, box) onSubmit(text, box) end },
+		onEnter = function(text, box) onSubmit(text, box) end,
+	})
+	return f.box
 end
 
 -- Switching profiles rebuilds every page, this one too: a message said just before it is shown on the new page.
@@ -38,10 +30,9 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		lastMsg = carry and t or nil
 	end
 
-	W.Header(s, "Profiles", "A profile holds all settings except click-casting and hover-casting (those are per character). Characters can share one.",
-		{ "export", "import", "share", "string", "copy", "rename", "delete", "reset", "spec" })
+	W.Header(s, "Profiles", "A profile holds all settings except click-casting and hover-casting (those are per character). Characters can share one.")
 	W.Dropdown(s, {
-		label = "Active profile",
+		label = "Active profile", keywords = { "profile", "switch", "share", "copy", "rename", "delete", "reset", "spec" },
 		items = ProfileItems,
 		get = function() return ns.Database:ActiveName() end,
 		set = function(v) P:Switch(v) end,
@@ -70,7 +61,7 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		else
 			say(badName(name))
 		end
-	end)
+	end, nil, { "copy profile", "duplicate" })
 	InputRow(s, "Rename the active profile to", "Rename", function(name, box)
 		if P:Rename(ns.Database:ActiveName(), name) then
 			box:SetText("")
@@ -81,13 +72,10 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		end
 	end)
 
-	local row = CreateFrame("Frame")
-	local reset = W.ConfirmButton(row, "Reset active profile to defaults", function()
+	W.AddButton(s, W.ConfirmButton(nil, "Reset active profile to defaults", function()
 		say("Profile reset.", true, true)
 		P:Reset()
-	end, 240)
-	reset:SetPoint("LEFT")
-	s:Add(row, 26)
+	end, 240))
 
 	-- Delete: pick a profile, then confirm with the button.
 	local toDelete
@@ -105,17 +93,14 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		get = function() return toDelete end,
 		set = function(v) toDelete = v or nil end,
 	})
-	local delRow = CreateFrame("Frame")
-	local del = W.ConfirmButton(delRow, "Delete it", function()
+	W.AddButton(s, W.ConfirmButton(nil, "Delete it", function()
 		if toDelete and P:Delete(toDelete) then
 			say("Deleted " .. toDelete .. ".", true, true)
 			O:RebuildPage("profiles")
 		else
 			say("Choose a profile to delete first.")
 		end
-	end, 140)
-	del:SetPoint("LEFT")
-	s:Add(delRow, 26)
+	end, 140))
 
 	-- Spec switching
 	if P:HasSpecs() then
@@ -138,8 +123,9 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 	end
 
 	-- Import / export
-	W.Header(s, "Share", "Your whole setup as one string: layout, positions, sizes, colors, auras, indicators and filters. Send it to a friend, or paste someone's string to use their setup.")
-	local area = W.TextArea(nil, 520, 90)
+	W.Header(s, "Share", "Your whole setup as one string: layout, positions, sizes, colors, auras, indicators and filters. Send it to a friend, or paste someone's string to use their setup.",
+		{ "export", "import", "share", "string", "copy", "paste" })
+	local area = W.TextArea(s.parent, s.width, 90)
 	s:Add(area, 90)
 	local withCasting, takeCasting = false, false
 
@@ -150,8 +136,7 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		get = function() return withCasting end,
 		set = function(v) withCasting = v end,
 	})
-	local ioRow = CreateFrame("Frame")
-	local exp = W.Button(ioRow, "Export my setup", function()
+	W.AddButton(s, W.Button(nil, "Export my setup", function()
 		local str, err = P:Export(nil, withCasting)
 		if str then
 			area.box:SetText(str)
@@ -161,9 +146,7 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		else
 			say(err)
 		end
-	end, 170)
-	exp:SetPoint("LEFT")
-	s:Add(ioRow, 26)
+	end, 170))
 
 	W.Note(s, "|cffffffffImport|r: paste a string into the box above. It becomes a new profile and is used straight away; your current profile stays in the list.")
 	W.Toggle(s, {
@@ -183,7 +166,7 @@ O:RegisterPage("profiles", "Profiles", nil, function(s)
 		else
 			say(result)
 		end
-	end, "accent")
+	end, "accent", { "import" }, 120)
 
 	msg = W.Note(s, " ")
 	if lastMsg then msg.text:SetText(lastMsg) end
