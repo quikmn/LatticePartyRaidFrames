@@ -63,8 +63,13 @@
 -- page; banner = on UI.RegisterHomePage does the /edb page alone. UI.SetBanner(tex, path, width, maxH) and
 -- stack:Banner(path) draw one anywhere else (an addon's own window); UI.BannerBackdrop(holder) puts one behind a
 -- page's header (title and a line of text on its left), as the /edb home does.
+--
+-- Always a way back (EverlookUI 28): Escape on a window that took another's place goes back to that one (as its back
+-- link does; UI.EscapeWindow), a dropdown list closes on Escape wherever it was opened and with its owner, a "Click
+-- again" button lets go on Escape (UI.DisarmConfirm), and a page drawn inside the /edb home has an "Overview" link
+-- back to the addon's list (view:ShowList()).
 local LIB_ADDON = ... -- the folder of the addon whose copy this is (its Media\ sits next to this file)
-local MAJOR, MINOR = "EverlookUI-1", 27
+local MAJOR, MINOR = "EverlookUI-1", 28
 local UI = LibStub:NewLibrary(MAJOR, MINOR)
 if not UI then return end
 UI.version = MINOR
@@ -805,6 +810,25 @@ function UI.TakeEscape(frame)
 	return ok
 end
 
+-- Escape with a text box focused goes to the box, not to the window: a box's own Escape first closes an open dropdown
+-- list (EverlookUI 28), the way the window's does. True when it closed one.
+local function PopupEscape()
+	if UI.IsPopupShown and UI.IsPopupShown() then UI.ClosePopup() return true end
+	return false
+end
+UI.PopupEscape = PopupEscape
+
+-- Escape on a window of ours (EverlookUI 28): a window that took another's place (it has a back link) goes back to
+-- that one, the way its back link does; a window opened on its own closes. The X always closes.
+function UI.EscapeWindow(f)
+	if type(f) ~= "table" then return end
+	if f.eluiCameFrom and not f.eluiHosted and UI.HandBack then
+		UI.HandBack(f)
+		if not f:IsShown() then return end -- (it couldn't go back: a locked window in combat; it closes)
+	end
+	f:Hide()
+end
+
 function UI.CloseOnEscape(frame)
 	escFrames[frame] = true
 	WatchCombat()
@@ -819,10 +843,12 @@ function UI.CloseOnEscape(frame)
 			if not esc and not taken and not self:GetPropagateKeyboardInput() then self:EnableKeyboard(false) end
 		end
 		if not esc then return end
-		-- an open dropdown list closes first, then frame.eluiEscape gets a go (a search clears); then the window closes
-		if UI.IsPopupShown and UI.IsPopupShown() then UI.ClosePopup() return end
+		-- an open dropdown list closes first, then a "Click again" button lets go, then frame.eluiEscape gets a go (a
+		-- search clears); then the window goes back to the one it came from, or closes
+		if PopupEscape() then return end
+		if UI.DisarmConfirm and UI.DisarmConfirm(self) then return end
 		if self.eluiEscape and self.eluiEscape(self) then return end
-		self:Hide()
+		UI.EscapeWindow(self)
 	end)
 end
 
@@ -1323,18 +1349,41 @@ end
 
 -- For something that can't be undone: the first click asks, a second click within 4 seconds does it.
 -- A narrow button (a list row's) asks "Click again", which fits where "Click again to confirm" would not.
+-- Escape lets go of it too (EverlookUI 28): UI.DisarmConfirm(window) -> true when a button in `window` (default:
+-- anywhere on screen) was waiting for its second click.
+local armedConfirm, armedButton
+function UI.DisarmConfirm(within)
+	local fn, b = armedConfirm, armedButton
+	if not (fn and b) then return false end
+	if not (b.IsVisible and b:IsVisible()) then return false end
+	if within then
+		local p, n, inside = b, 0, false
+		while p and n < 40 do
+			if p == within then inside = true break end
+			p, n = p.GetParent and p:GetParent(), n + 1
+		end
+		if not inside then return false end
+	end
+	return fn()
+end
+
 function UI.ConfirmButton(parent, label, onConfirm, width, style)
 	local b
 	local armed, before = nil, nil -- armed: a token for the 4-second timer; before: the label to put back
 	local ask = (width or 120) < 150 and "Click again" or "Click again to confirm"
-	local function disarm()
-		if armed then armed = nil; b:SetText(before or label) end
+	local disarm
+	disarm = function()
+		if armedConfirm == disarm then armedConfirm, armedButton = nil, nil end
+		if armed then armed = nil; b:SetText(before or label) return true end
+		return false
 	end
 	b = UI.Button(parent, label, function(self, ...)
 		if not armed then
 			before = self:GetText()
 			local token = {}
 			armed = token
+			if armedConfirm and armedConfirm ~= disarm then armedConfirm() end -- one at a time
+			armedConfirm, armedButton = disarm, self
 			self:SetText(ask)
 			C_Timer.After(4, function() if armed == token then disarm() end end)
 			return
@@ -1528,7 +1577,7 @@ function UI.Slider(stack, opt)
 		self:ClearFocus()
 		f:Refresh()
 	end)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus(); f:Refresh() end)
+	box:SetScript("OnEscapePressed", function(self) if PopupEscape() then return end self:ClearFocus(); f:Refresh() end)
 	box:SetScript("OnEditFocusGained", function(self) self.border:SetColor(rgba(T.accent)) end)
 	box:SetScript("OnEditFocusLost", function(self) self.border:SetColor(rgba(T.border)) end)
 	Tooltip(f, opt.label, cut and opt.desc or nil)
@@ -1549,6 +1598,7 @@ local function ClosePopup()
 end
 UI.ClosePopup = ClosePopup
 function UI.IsPopupShown() return popup ~= nil and popup:IsShown() end
+function UI.PopupFrames() return popup, catcher end -- (for tests and a window manager)
 
 -- items = { { value, text, icon?, title? }, ... }. A title row can't be clicked.
 -- opts.width overrides the owner's width; opts.atCursor opens it at the mouse.
@@ -1560,7 +1610,25 @@ local function OpenPopup(owner, items, current, onPick, opts)
 		catcher:SetAllPoints(UIParent)
 		catcher:SetFrameStrata("FULLSCREEN_DIALOG")
 		catcher:SetScript("OnClick", ClosePopup)
+		-- Escape closes the list wherever it was opened from (EverlookUI 28: a menu at the pointer, a frame that takes no
+		-- keys); every other key reaches the game. Out of combat only, like a window's Escape.
+		escFrames[catcher] = true
+		WatchCombat()
+		catcher:SetScript("OnShow", function(self) UI.TakeEscape(self) end)
+		catcher:SetScript("OnKeyDown", function(self, key)
+			local esc = key == "ESCAPE"
+			if not (InCombatLockdown and InCombatLockdown()) then
+				pcall(self.SetPropagateKeyboardInput, self, not esc)
+				if not esc and not self:GetPropagateKeyboardInput() then self:EnableKeyboard(false) end
+			end
+			if esc then ClosePopup() end
+		end)
 		popup = CreateFrame("Frame", nil, UIParent)
+		-- its owner went away (its window closed, its page changed): the list goes with it
+		popup:SetScript("OnUpdate", function(self)
+			local o = self.owner
+			if o and o.IsVisible and not o:IsVisible() then ClosePopup() end
+		end)
 		popup:SetFrameStrata("FULLSCREEN_DIALOG")
 		popup:SetFrameLevel(catcher:GetFrameLevel() + 10)
 		popup:SetClampedToScreen(true)
@@ -1617,6 +1685,7 @@ local function OpenPopup(owner, items, current, onPick, opts)
 	else
 		popup:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 0, -2)
 	end
+	popup.owner = (not opts.atCursor) and owner or nil -- a menu at the pointer may outlive what was clicked (a bar that hides)
 	catcher:Show()
 	popup:Show()
 end
@@ -1760,7 +1829,7 @@ function UI.EditBox(parent, width, height)
 	box.bg, box.border = U.RoundBox(box, 4, T.surface, T.border)
 	box:SetScript("OnEditFocusGained", function(self) self.border:SetColor(rgba(T.accent)) end)
 	box:SetScript("OnEditFocusLost", function(self) self.border:SetColor(rgba(T.border)) end)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+	box:SetScript("OnEscapePressed", function(self) if PopupEscape() then return end self:ClearFocus() end)
 	return box
 end
 
@@ -1810,7 +1879,11 @@ function UI.Input(stack, opt)
 	end)
 	if opt.get then
 		-- Escape throws away what was typed (leaving the box would otherwise save it)
-		box:SetScript("OnEscapePressed", function(self) self:SetText(opt.get() or ""); self:ClearFocus() end)
+		box:SetScript("OnEscapePressed", function(self)
+			if PopupEscape() then return end
+			self:SetText(opt.get() or "")
+			self:ClearFocus()
+		end)
 	end
 	if opt.button then
 		local b = UI.Button(f, opt.button.label, function() opt.button.onClick(box:GetText(), box) end, bw, opt.button.style)
@@ -3753,9 +3826,10 @@ function App:CreateSearch(f, width, parent)
 	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 	-- Escape clears the search; Escape in an empty box closes the window
 	box:SetScript("OnEscapePressed", function(self)
+		if PopupEscape() then return end
 		local had = (self:GetText() or "") ~= "" or app.searching
 		self:ClearFocus()
-		if had then app:StopSearch() else app:Close() end
+		if had then app:StopSearch() else UI.EscapeWindow(f) end
 	end)
 	update()
 	f.searchBox = box
@@ -5349,8 +5423,9 @@ end
 -- One window of ours at a time (EverlookUI 22). Our windows (every app window, the /edb home, and any frame an addon
 -- names with UI.FamilyWindow) take each other's place: when one opens while another is on screen, the other hides and
 -- the new one opens where it stood (top left corner on top left corner), with a small "< Name" back link in its
--- header that brings the old one back. Closing a window (Escape, its X) just closes it. Windows of other addons and
--- the game's own are never touched.
+-- header that brings the old one back; Escape goes back the same way (EverlookUI 28, UI.EscapeWindow). A window's X
+-- just closes it, and so does Escape on a window opened on its own. Windows of other addons and the game's own are
+-- never touched.
 --   UI.FamilyWindow(frame, info)   frame takes part; info: { backLabel, noHost, noHandOff, minWidth, minHeight }
 --   UI.HandOff(from, to)           show `to` in `from`'s place (from: default the one of ours on screen)
 --   UI.HandBack(frame)             the back link: hide `frame`, show the one it came from
@@ -5424,6 +5499,7 @@ local function makeBack(f)
 		self.icon:SetVertexColor(rgba(T.text))
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 		GameTooltip:AddLine("Back to " .. (self.label:GetText() or ""), 1, 1, 1)
+		GameTooltip:AddLine("Escape goes back too.", T.muted[1], T.muted[2], T.muted[3])
 		GameTooltip:Show()
 	end)
 	b:SetScript("OnLeave", function(self)
@@ -5687,11 +5763,11 @@ function UI.HostFrame(f, container, view)
 	else
 		f:SetAllPoints(container)
 	end
-	-- Escape: the window's own first (a search clears), then the whole home closes
+	-- Escape: the window's own first (a search clears), then the home's own (it goes back, or closes)
 	f.eluiEscape = function(self)
 		if saved.escape and saved.escape(self) then return true end
 		local top = topWindow(container)
-		if top and top.Hide then top:Hide() end
+		if top and top.Hide then UI.EscapeWindow(top) end
 		return true
 	end
 	if not f:IsShown() then f:Show() end
@@ -5889,7 +5965,8 @@ end
 --       settings = fn }                             -- "Settings": the addon's own settings
 --   UI.HomePageOf(folder), UI.OnHomePage(fn)        the page (registered, or one made from its app); listen for new ones
 --   UI.HomeLists(hidden, skip)                      the nav: yours (loaded) and more (off, broken, missing; not hidden)
---   UI.HomeView(parent, opts)                       the right side: v:ShowAddon(folder) draws that addon's page
+--   UI.HomeView(parent, opts)                       the right side: v:ShowAddon(folder) draws that addon's page;
+--                                                   v:ShowList() goes back from a drawn tab to its list (EverlookUI 28)
 -- No secure frames anywhere here, so the window can always close on Escape, in combat too.
 ------------------------------------------------------------------------
 UI.homePages = UI.homePages or {}
@@ -6452,6 +6529,19 @@ function UI.HomeView(parent, opts)
 		return true
 	end
 
+	-- Back to the addon's list (its rows and the gold button) from whatever is drawn here: the "Overview" link, or a
+	-- click on the addon in the home's own list. It stays on the list for this visit and the next (the tab shown last
+	-- is forgotten). True when something was drawn.
+	function v:ShowList()
+		if not self.hosted then return false end
+		self:Release()
+		self.autoFor = self.folder
+		local st = opts.store and opts.store()
+		if type(st) == "table" and self.folder then st[self.folder] = nil end
+		self:Paint()
+		return true
+	end
+
 	-- A hosted window closed itself: the page shows its list again.
 	function v:Lost(f)
 		if self.hosted and self.hosted.frame == f then
@@ -6592,6 +6682,8 @@ function UI.HomeView(parent, opts)
 		if n > 0 then y = y + n * HOME_ROW_H + 8 + 16 end
 		-- one gold button: only while nothing is drawn (what's drawn may have its own); else it's a link top right
 		local lnk = {}
+		-- something is drawn: the way back to the list, first in the row
+		if hosted then lnk[1] = { label = "Overview", icon = "chevron-left", run = true, onClick = function() v:ShowList() end } end
 		if primaryDef and not hosted then
 			primary:SetText(homeValue(primaryDef.label) or "")
 			primary:SetWidth(math.max(140, math.ceil(primary.label:GetStringWidth() or 100) + 40))
