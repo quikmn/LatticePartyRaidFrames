@@ -2,8 +2,8 @@ local ADDON, ns = ...
 local W, O = ns.Widgets, ns.Options
 local Bind = O.Bind
 
--- The picture at the top of this page (Media\LatticeBanner.tga, 4:1): nil until the art is in the addon.
-local BANNER = nil
+-- The picture at the top of this page (Media\LatticeBanner.tga, 4:1: a band of adventurers lit by the healer's staff).
+local BANNER = "LatticeBanner"
 
 O:RegisterPage("general", "General", nil, function(s)
 	W.Header(s, "General", "The basics. Everything here is saved in the active profile.")

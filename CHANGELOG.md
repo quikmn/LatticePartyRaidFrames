@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The General page has a picture at the top: a band of adventurers lit by the healer’s staff.
+
 ## v0.11.0 (2026-12-08)
 - The settings window has a new look, the same as the other EverlookDB addons: a title bar to drag it by, an icon for each page, settings grouped in cards and the search at the top. It is narrower too.
 - Switch profiles at the bottom of any page, and Undo (or Ctrl+Z) takes back your last change.

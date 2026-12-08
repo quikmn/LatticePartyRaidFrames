@@ -6,3 +6,4 @@ ignore:
   - tests
   - .github
   - curseforge
+  - Media/party_art.py
