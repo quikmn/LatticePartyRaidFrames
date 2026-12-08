@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The mana bar is twice as thick by default, so a healer's mana is easy to see at a glance. Set your own height under Appearance, Power bar height.
+
 ## v0.10.6 (2026-12-06)
 - Priests: Prayer of Mending now has its own bigger icon in the top-right corner of the frame, with the charges left on it (and no longer also in the small buff row). Move, resize or remove it under Auras, Spell indicators.
 

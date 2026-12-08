@@ -66,7 +66,7 @@ ns.Defaults = {
 		backgroundMode = "dark",       -- dark | class (dim class color behind missing health)
 		borderColor = { 0, 0, 0, 1 },
 		borderSize = 1,
-		powerHeight = 3,
+		powerHeight = 6,           -- thick enough to read a healer's mana at a glance
 		powerColorByType = true,
 		-- Who gets a power bar, by power type: always | tank | tankheal (tanks and healers) | never.
 		-- Druids switch live: mana in caster form, rage in Bear Form, energy in Cat Form.
