@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.0 (2026-12-08)
 - The settings window has a new look, the same as the other EverlookDB addons: a title bar to drag it by, an icon for each page, settings grouped in cards and the search at the top. It is narrower too.
 - Switch profiles at the bottom of any page, and Undo (or Ctrl+Z) takes back your last change.
 - Your bindings, hover-cast keys and aura filters show as tidy lists with their spell icons.
