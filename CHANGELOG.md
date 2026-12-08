@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.10.9 (2026-12-08)
 - Frames and their text are a little bigger by default (about 5%).
 - A thin mana bar you had from before (3 or less) now gets the new, thicker height. Change it under Appearance, Power bar height.
 
