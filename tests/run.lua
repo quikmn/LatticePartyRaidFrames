@@ -1931,7 +1931,7 @@ step("unlocked frames: a panel with Lock frames, and Escape locks", function()
 	local p = M:Panel()
 	check(p and p:IsShown(), "no panel while unlocked")
 	check(p.button:GetText() == "Lock frames", "button says " .. tostring(p.button:GetText()))
-	check(p.hint:GetText():find("Escape", 1, true), "no Escape hint")
+	check(p.hint:GetText():find("Esc", 1, true), "no Escape hint: " .. tostring(p.hint:GetText()))
 	check(ns.TestMode:IsActive(), "unlocking solo shows no preview")
 	-- the button
 	p.button:GetScript("OnClick")(p.button)

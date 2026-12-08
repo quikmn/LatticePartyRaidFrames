@@ -214,59 +214,33 @@ end
 
 local function MakePanel()
 	local EUI = LibStub("EverlookUI-1")
-	local p = CreateFrame("Frame", "LatticeModePanel", UIParent)
-	p.eluiTheme = T
-	p:SetSize(240, 84)
-	p:SetPoint("TOP", UIParent, "TOP", 0, -150)
-	p:SetFrameStrata("FULLSCREEN_DIALOG")
-	p:SetClampedToScreen(true)
-	p:EnableMouse(true)
-	p:SetMovable(true)
-	p:RegisterForDrag("LeftButton")
-	p:SetScript("OnDragStart", function(self) self:StartMoving() end)
-	p:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-	U.Solid(p, "BACKGROUND", T.bg[1], T.bg[2], T.bg[3], 0.96):SetAllPoints()
-	local top = U.Solid(p, "ARTWORK", T.accent[1], T.accent[2], T.accent[3], 1)
-	top:SetHeight(2)
-	top:SetPoint("TOPLEFT")
-	top:SetPoint("TOPRIGHT")
-	U.Border(p, 1, T.border[1], T.border[2], T.border[3], 1)
-	p.text = EUI.Text(p, T.fontSmall, T.text)
-	p.text:SetPoint("TOP", 0, -10)
-	p.text:SetWidth(224)
-	p.text:SetJustifyH("CENTER")
-	p.text:SetWordWrap(false)
-	p.button = EUI.Button(p, "Lock frames", function() Mover:EndMode() end, 130, "accent")
-	p.button:SetPoint("TOP", 0, -30)
-	p.hint = EUI.Text(p, T.fontSmall, T.muted)
-	p.hint:SetPoint("BOTTOM", 0, 8)
-	p.hint:SetWidth(224)
-	p.hint:SetJustifyH("CENTER")
-	p.hint:SetWordWrap(false)
-	p:Hide()
-	-- Escape does what the button does; the panel itself goes when nothing is going on any more (UpdatePanel)
-	p.eluiEscape = function() return Mover:EndMode() end
-	EUI.CloseOnEscape(p)
-	return p
+	-- the family's one mode panel (EverlookUI 29): text, one button, an Escape hint; Escape does what the button does
+	return EUI.ModePanel({
+		name = "LatticeModePanel", title = "Lattice", theme = T, width = 280,
+		point = { "TOP", UIParent, "TOP", 0, -150 },
+		text = function()
+			local mode = Mover:Mode()
+			if mode == "preview" then return "Made-up frames are showing; yours are hidden." end
+			return unlocked and "Drag the boxes to move the frames." or "Drag the box to move it."
+		end,
+		button = function()
+			if Mover:Mode() == "preview" then return "Stop preview" end
+			return unlocked and "Lock frames" or "Lock"
+		end,
+		-- the panel hides itself first; UpdatePanel (through MoverChanged / PreviewChanged) brings it back when
+		-- something is still going on (a preview you started before unlocking)
+		onEnd = function() Mover:EndMode(); Mover:UpdatePanel() end,
+	})
 end
 
 function Mover:UpdatePanel()
 	local mode = self:Mode()
 	if not mode then
-		if panel then panel:Hide() end
+		if panel then panel:Close() end
 		return
 	end
 	panel = panel or MakePanel()
-	if mode == "move" then
-		panel.text:SetText(unlocked and "Lattice: drag the boxes to move the frames" or "Lattice: drag the box to move it")
-		panel.button:SetText(unlocked and "Lock frames" or "Lock")
-		panel.hint:SetText("Escape locks too")
-	else
-		panel.text:SetText("Lattice: made-up frames (yours are hidden)")
-		panel.button:SetText("Stop preview")
-		panel.hint:SetText("Escape stops it too")
-	end
-	panel:Show()
+	panel:Open()
 end
 
 function Mover:Panel() return panel end

@@ -1,5 +1,9 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The small box you get while frames are unlocked or the preview is up now looks the same as in the other EverlookDB addons.
+- A name or spell you started typing in a box clears with Escape.
+
 ## v0.11.2 (2026-12-08)
 - Unlock frames: a small box on screen now has a Lock frames button, and Escape locks too. No more typing /lattice lock or finding the settings window again.
 - The same box shows while the preview (made-up frames) is up, with Stop preview; Escape stops it as well. Moving the 5Sr bar gets it too.
