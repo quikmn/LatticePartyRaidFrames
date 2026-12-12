@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.9 (2026-12-12)
 - `/lattice lifetap` says which sound it played, and whether your own sound file was found.
 
 ## v0.11.8 (2026-12-12)
