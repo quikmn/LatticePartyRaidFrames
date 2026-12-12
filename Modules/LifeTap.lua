@@ -1,0 +1,55 @@
+-- Lattice: a groan when a warlock in your group (or you) casts Life Tap. Off by default; General > Fun.
+-- The sound is a pained grunt from the game itself, or your own file: put lifetap.ogg (or .mp3) in
+-- World of Warcraft\_forever_\Interface\Lattice\ and restart the game once so it finds it.
+local _, ns = ...
+local LT = {}
+ns.LifeTap = LT
+local S = ns.Secret
+
+-- every Life Tap in the client (ranks 1-6 and the later versions)
+LT.SPELLS = {}
+for _, id in ipairs({ 1454, 1455, 1456, 1477, 4090, 11687, 11688, 11689, 28830, 31818 }) do LT.SPELLS[id] = true end
+LT.GAME_SOUND = 540728 -- sound/character/human/male/humanmalewoundcrita.ogg
+LT.CUSTOM = { "Interface\\Lattice\\lifetap.ogg", "Interface\\Lattice\\lifetap.mp3" }
+
+local function InGroup(unit)
+	if unit == "player" then return true end
+	if type(unit) ~= "string" then return false end
+	return unit:match("^party%d$") or unit:match("^raid%d+$")
+end
+
+local seen = {}  -- castGUID -> true: one cast fires for several unit tokens (player, party1, raid3)
+local lastAt = 0
+
+function LT:Play()
+	local g = ns.db and ns.db.general
+	if g and g.lifeTapCustom then
+		for _, path in ipairs(LT.CUSTOM) do
+			if PlaySoundFile(path, "Master") then return true end
+		end
+	end
+	return PlaySoundFile(LT.GAME_SOUND, "Master")
+end
+
+function LT:OnCast(unit, castGUID, spellID)
+	local g = ns.db and ns.db.general
+	if not (g and g.lifeTapSound) then return end
+	if not InGroup(unit) then return end
+	spellID = S.Plain(spellID, nil)
+	if not (spellID and LT.SPELLS[spellID]) then return end
+	castGUID = S.Plain(castGUID, nil)
+	if castGUID then
+		if seen[castGUID] then return end
+		seen[castGUID] = true
+	end
+	local now = GetTime()
+	if now - lastAt < 0.3 then return end
+	lastAt = now
+	LT:Play()
+end
+
+ns:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, castGUID, spellID)
+	LT:OnCast(unit, castGUID, spellID)
+end)
+-- forget old casts now and then
+ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() wipe(seen) end)

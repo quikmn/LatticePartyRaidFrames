@@ -74,6 +74,22 @@ O:RegisterPage("general", "General", nil, function(s)
 	}))
 	W.Note(s, "Wrong guess? |cffffffffCtrl+Alt+Right-click|r the player's frame, or type |cffffffff/lattice tank <name>|r, |cffffffff/lattice notank <name>|r or |cffffffff/lattice autotank <name>|r. |cffffffff/lattice tanks|r shows who counts as tank.")
 
+	W.Header(s, "Fun", nil, { "life tap", "warlock", "sound", "groan" })
+	local lt = Bind("general.lifeTapSound", "appearance", {
+		label = "Groan when a warlock Life Taps",
+		desc = "Plays a pained grunt whenever you or a warlock in your group casts Life Tap. Turning it on plays it once.",
+	})
+	local setLt = lt.set
+	lt.set = function(v) setLt(v); if v then ns.LifeTap:Play() end end
+	W.Toggle(s, lt)
+	local own = Bind("general.lifeTapCustom", "appearance", {
+		label = "Use my own sound",
+		desc = "Put lifetap.ogg or lifetap.mp3 in your game's Interface\\Lattice folder and restart the game once.",
+	})
+	local setOwn = own.set
+	own.set = function(v) setOwn(v); if ns.db.general.lifeTapSound then ns.LifeTap:Play() end end
+	W.Toggle(s, own)
+
 	W.Header(s, "Preview")
 	W.Note(s, "Preview shows made-up frames so you can try settings while solo. Pick a group size:")
 	W.Dropdown(s, {

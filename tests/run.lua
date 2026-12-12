@@ -376,6 +376,23 @@ step("tank guessing: in a party", function()
 	MOCK.auras = {}
 end)
 
+step("life tap groan: off by default, once per cast, group only", function()
+	local played = 0
+	local realPSF = PlaySoundFile
+	PlaySoundFile = function() played = played + 1; return true end
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "Cast-LT-1", 11689)
+	check(played == 0, "off by default")
+	ns.db.general.lifeTapSound = true
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "Cast-LT-2", 11689)
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "raid1", "Cast-LT-2", 11689)
+	check(played == 1, "one cast seen by two unit tokens plays once: " .. played)
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "target", "Cast-LT-3", 11689)
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "Cast-LT-4", 2050)
+	check(played == 1, "not for targets outside the group, not for other spells")
+	ns.db.general.lifeTapSound = false
+	PlaySoundFile = realPSF
+end)
+
 step("power bar: rules per power type and role", function()
 	local allows = ns.Buttons.PowerRuleAllows
 	local rules = ns.db.appearance.powerRules
@@ -390,6 +407,7 @@ step("power bar: rules per power type and role", function()
 	MOCK.units.party1.ptype = "RAGE"   -- warrior
 	MOCK.units.party3.ptype = "ENERGY" -- druid in cat form
 	MOCK.units.party4.ptype = "ENERGY" -- rogue
+	MOCK.units.party2.class = "PRIEST" -- a healer's mana: mages' is hidden by default (checked below)
 	MOCK.Fire("GROUP_ROSTER_UPDATE")
 	MOCK.UpdateAllHeaders()
 	MOCK.RunTimers()
@@ -400,6 +418,20 @@ step("power bar: rules per power type and role", function()
 		error("no button for " .. unit)
 	end
 	check(shown("player") and shown("party2"), "mana users should have a power bar")
+	-- mages, warlocks and hunters keep their mana to themselves by default
+	local cls2 = MOCK.units.party2.class
+	for _, c in ipairs({ "MAGE", "WARLOCK", "HUNTER" }) do
+		MOCK.units.party2.class = c
+		MOCK.Fire("UNIT_DISPLAYPOWER", "party2")
+		check(not shown("party2"), c .. "'s mana should be hidden by default")
+	end
+	ns.db.appearance.manaHideClasses.MAGE = false
+	MOCK.units.party2.class = "MAGE"
+	MOCK.Fire("UNIT_DISPLAYPOWER", "party2")
+	check(shown("party2"), "a mage's mana shows when that class is switched back on")
+	ns.db.appearance.manaHideClasses.MAGE = true
+	MOCK.units.party2.class = cls2
+	MOCK.Fire("UNIT_DISPLAYPOWER", "party2")
 	check(shown("party1"), "lone warrior is the tank: rage shown")
 	check(not shown("party4"), "rogue energy should be hidden")
 	check(not shown("party3"), "cat form energy should be hidden")

@@ -35,6 +35,7 @@ Modules\HoverCast.lua
 Modules\UnitMenu.lua
 Modules\Mover.lua
 Modules\FiveSecondWidget.lua
+Modules\LifeTap.lua
 
 Options\Widgets.lua
 Options\Window.lua

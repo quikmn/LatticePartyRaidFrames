@@ -237,6 +237,11 @@ function B:WantsPower(btn)
 	local _, token = UnitPowerType(unit)
 	token = S.Plain(token, nil)
 	if not token then return true end
+	if token == "MANA" and A.manaHideClasses then
+		local _, class = UnitClass(unit)
+		class = S.Plain(class, nil)
+		if class and A.manaHideClasses[class] then return false end
+	end
 	return B.PowerRuleAllows(A.powerRules, token, (ns.Roles:Role(unit)))
 end
 

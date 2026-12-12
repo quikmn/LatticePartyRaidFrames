@@ -52,6 +52,9 @@ O:RegisterPage("appearance", "Appearance", nil, function(s)
 	local RULES = { { value = "always", text = "Everyone" }, { value = "tankheal", text = "Tanks and healers only" },
 		{ value = "tank", text = "Tanks only" }, { value = "never", text = "Nobody" } }
 	W.Dropdown(s, Bind("appearance.powerRules.MANA", "appearance", { label = "Mana (casters, hunters, druids in caster form)", items = RULES, width = 300 }))
+	W.Toggle(s, Bind("appearance.manaHideClasses.MAGE", "appearance", { label = "Hide mages' mana" }))
+	W.Toggle(s, Bind("appearance.manaHideClasses.WARLOCK", "appearance", { label = "Hide warlocks' mana" }))
+	W.Toggle(s, Bind("appearance.manaHideClasses.HUNTER", "appearance", { label = "Hide hunters' mana" }))
 	W.Dropdown(s, Bind("appearance.powerRules.RAGE", "appearance", { label = "Rage (warriors, druids in Bear Form)", items = RULES, width = 300 }))
 	W.Dropdown(s, Bind("appearance.powerRules.ENERGY", "appearance", { label = "Energy (rogues, druids in Cat Form)", items = RULES, width = 300 }))
 

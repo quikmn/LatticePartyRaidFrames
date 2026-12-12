@@ -23,6 +23,8 @@ end
 ns.Defaults = {
 	general = {
 		enabled = true,
+		lifeTapSound = false,  -- a groan when a warlock Life Taps (Modules/LifeTap.lua)
+		lifeTapCustom = false, -- play Interface\Lattice\lifetap.ogg instead of the game's grunt
 		hideBlizzard = true,
 		largeRaidLayout = true,
 		largeRaidThreshold = 25,
@@ -71,6 +73,8 @@ ns.Defaults = {
 		-- Who gets a power bar, by power type: always | tank | tankheal (tanks and healers) | never.
 		-- Druids switch live: mana in caster form, rage in Bear Form, energy in Cat Form.
 		powerRules = { MANA = "always", RAGE = "tank", ENERGY = "never", OTHER = "always" },
+		-- classes whose mana bar stays hidden whatever the Mana rule says (their mana matters little to the group)
+		manaHideClasses = { MAGE = true, WARLOCK = true, HUNTER = true },
 		-- 5-second rule (Modules/FiveSecond.lua): who = me | healers (you and healers) | all (everyone with mana)
 		fiveSecond = {
 			enabled = true, who = "healers", seconds = false,
