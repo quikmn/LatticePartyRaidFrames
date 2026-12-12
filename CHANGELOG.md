@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.5 (2026-12-12)
 - Thorns now shows in the buff row beside each frame, next to Mark of the Wild.
 
 ## v0.11.4 (2026-12-08)
