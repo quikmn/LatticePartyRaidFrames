@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Fixed the file path shown by `/lattice lifetap`.
+
 ## v0.11.9 (2026-12-12)
 - `/lattice lifetap` says which sound it played, and whether your own sound file was found.
 

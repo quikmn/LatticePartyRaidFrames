@@ -145,7 +145,7 @@ app:Command("lifetap", "lifetap", "turn the Life Tap groan on or off", function(
 		local ok, what = ns.LifeTap:Play()
 		ns:Printf("Played %s: %s", tostring(what), ok and "yes" or "no (is your game sound on?)")
 		if g.lifeTapCustom and what == "the game's grunt" then
-			ns:Printf("Your own sound wasn't found: Interface\Lattice\lifetap.ogg needs a full game restart after it's added.")
+			ns:Printf("Your own sound wasn't found: Interface\\Lattice\\lifetap.ogg needs a full game restart after it's added.")
 		end
 	end
 end)
