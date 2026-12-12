@@ -8,7 +8,7 @@ local S = ns.Secret
 
 -- every Life Tap in the client (ranks 1-6 and the later versions)
 LT.SPELLS = {}
-for _, id in ipairs({ 1454, 1455, 1456, 1477, 4090, 11687, 11688, 11689, 28830, 31818 }) do LT.SPELLS[id] = true end
+for _, id in ipairs({ 1454, 1455, 1456, 1477, 4090, 11687, 11688, 11689, 28830, 31818, 468029 }) do LT.SPELLS[id] = true end
 LT.GAME_SOUND = 540728 -- sound/character/human/male/humanmalewoundcrita.ogg
 LT.CUSTOM = { "Interface\\Lattice\\lifetap.ogg", "Interface\\Lattice\\lifetap.mp3" }
 

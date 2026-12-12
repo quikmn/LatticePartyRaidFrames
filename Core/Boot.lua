@@ -137,6 +137,12 @@ app:Command("tank", "tank [name]", "mark a player as tank (no name: your target)
 app:Command("notank", "notank [name]", "never treat a player as tank", function(arg) ns.TankCommand("notank", arg) end)
 app:Command("autotank", "autotank [name]", "guess again for that player", function(arg) ns.TankCommand("autotank", arg) end)
 app:Command("tanks", "tanks", "who counts as tank, and why", function() ns.ListTanks() end)
+app:Command("lifetap", "lifetap", "turn the Life Tap groan on or off", function()
+	local g = ns.db.general
+	g.lifeTapSound = not g.lifeTapSound
+	ns:Printf("Life Tap groan: %s", g.lifeTapSound and "on" or "off")
+	if g.lifeTapSound then ns.LifeTap:Play() end
+end)
 app:Command("show", "show <spell>", "always show an aura (name or ID)", function(arg) auraList("show", arg) end)
 app:Command("hide", "hide <spell>", "never show an aura", function(arg) auraList("hide", arg) end)
 app:Command("unlist", "unlist <spell>", "take an aura off the filters", function(arg) auraList("unlist", arg) end)

@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- The Life Tap groan now hears every version of Life Tap, and `/lattice lifetap` turns it on or off.
+
 ## v0.11.6 (2026-12-12)
 - New, under General > Fun: a pained groan whenever a warlock in your group casts Life Tap. Off until you turn it on, and you can use your own sound file.
 - Mages, warlocks and hunters no longer get a mana bar on their frames, so healers' and tanks' bars stand out. Turn any of them back on under Appearance > Power bar.
