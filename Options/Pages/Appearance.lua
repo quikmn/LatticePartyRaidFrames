@@ -49,7 +49,8 @@ O:RegisterPage("appearance", "Appearance", nil, function(s)
 	W.Slider(s, Bind("appearance.powerHeight", "layout", { label = "Power bar height", min = 1, max = 12, step = 1 }))
 	W.Toggle(s, Bind("appearance.powerColorByType", "appearance", { label = "Color by power type (mana, rage, energy)", desc = "Off: every power bar is blue." }))
 	W.Note(s, "Who gets a power bar. Druids switch as they shift form. Tanks include guessed tanks (General page); healers count only when the group has roles set.")
-	local RULES = { { value = "always", text = "Everyone" }, { value = "tankheal", text = "Tanks and healers only" },
+	local RULES = { { value = "always", text = "Everyone" }, { value = "notdps", text = "Everyone but damage dealers (role set)" },
+		{ value = "tankheal", text = "Tanks and healers only" },
 		{ value = "tank", text = "Tanks only" }, { value = "never", text = "Nobody" } }
 	W.Dropdown(s, Bind("appearance.powerRules.MANA", "appearance", { label = "Mana (casters, hunters, druids in caster form)", items = RULES, width = 300 }))
 	W.Toggle(s, Bind("appearance.manaHideClasses.MAGE", "appearance", { label = "Hide mages' mana" }))

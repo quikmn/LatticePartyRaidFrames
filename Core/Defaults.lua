@@ -4,7 +4,7 @@ local _, ns = ...
 local function layout(o)
 	local base = {
 		width = 84, height = 44,
-		spacing = 2, groupSpacing = 8,
+		spacing = 1, groupSpacing = 1,
 		orientation = "VERTICAL",     -- units stack down; groups go side by side
 		sortMethod = "INDEX",         -- INDEX | NAME
 		groupBy = "NONE",             -- NONE | ROLE | CLASS | GROUP
@@ -72,7 +72,7 @@ ns.Defaults = {
 		powerColorByType = true,
 		-- Who gets a power bar, by power type: always | tank | tankheal (tanks and healers) | never.
 		-- Druids switch live: mana in caster form, rage in Bear Form, energy in Cat Form.
-		powerRules = { MANA = "always", RAGE = "tank", ENERGY = "never", OTHER = "always" },
+		powerRules = { MANA = "notdps", RAGE = "tank", ENERGY = "never", OTHER = "always" },
 		-- classes whose mana bar stays hidden whatever the Mana rule says (their mana matters little to the group)
 		manaHideClasses = { MAGE = true, WARLOCK = true, HUNTER = true },
 		-- 5-second rule (Modules/FiveSecond.lua): who = me | healers (you and healers) | all (everyone with mana)

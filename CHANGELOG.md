@@ -1,5 +1,9 @@
 # Lattice Party & Raid Frames
 
+
+## Unreleased
+- Frames sit almost edge to edge by default: 1 pixel between players and between groups (was 2 and 8). Change it on the Layout page.
+- Mana bars are hidden for players whose role is set to damage, such as a shadow priest marked DPS. Players with no role set still show theirs. To change it, Appearance > Power bar > Mana: the new "Everyone but damage dealers" is the default.
 ## v0.11.10 (2026-12-12)
 - Fixed the file path shown by `/lattice lifetap`.
 

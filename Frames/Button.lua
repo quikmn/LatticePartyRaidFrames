@@ -225,6 +225,8 @@ function B.PowerRuleAllows(rules, token, role)
 	if rule == "never" then return false end
 	if rule == "tank" then return role == "TANK" end
 	if rule == "tankheal" then return role == "TANK" or role == "HEALER" end
+	-- everyone but players whose role is set to damage (a shadow priest marked DPS): no role set still shows it
+	if rule == "notdps" then return role ~= "DAMAGER" end
 	return true
 end
 

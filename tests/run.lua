@@ -399,7 +399,8 @@ end)
 step("power bar: rules per power type and role", function()
 	local allows = ns.Buttons.PowerRuleAllows
 	local rules = ns.db.appearance.powerRules
-	check(allows(rules, "MANA", "NONE") and allows(rules, "MANA", "DAMAGER"), "mana should show")
+	check(allows(rules, "MANA", "NONE") and allows(rules, "MANA", "HEALER"), "mana should show without a role and for healers")
+	check(not allows(rules, "MANA", "DAMAGER"), "no mana bar for a player whose role is set to damage (shadow priest)")
 	check(not allows(rules, "ENERGY", "NONE") and not allows(rules, "ENERGY", "TANK"), "energy should hide")
 	check(allows(rules, "RAGE", "TANK") and not allows(rules, "RAGE", "NONE"), "rage only for tanks")
 	check(allows(rules, "FOCUS", "NONE"), "other power types show")
