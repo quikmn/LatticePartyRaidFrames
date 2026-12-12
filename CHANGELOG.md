@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Fixed: the Life Tap groan didn't play for other warlocks in your group, only your own Life Tap.
+
 ## v0.11.7 (2026-12-12)
 - The Life Tap groan now hears every version of Life Tap, and `/lattice lifetap` turns it on or off.
 

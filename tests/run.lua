@@ -389,6 +389,9 @@ step("life tap groan: off by default, once per cast, group only", function()
 	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "target", "Cast-LT-3", 11689)
 	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "Cast-LT-4", 2050)
 	check(played == 1, "not for targets outside the group, not for other spells")
+	-- another player's cast: the spell ID is secret, the cast GUID still carries it
+	MOCK.Fire("UNIT_SPELLCAST_SUCCEEDED", "party2", "Cast-3-4170-0-1-468029-0000ABCDEF", MOCK.S(468029))
+	check(played == 2, "a party warlock's Life Tap with a secret spell ID still groans: " .. played)
 	ns.db.general.lifeTapSound = false
 	PlaySoundFile = realPSF
 end)

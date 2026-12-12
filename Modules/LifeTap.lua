@@ -19,7 +19,6 @@ local function InGroup(unit)
 end
 
 local seen = {}  -- castGUID -> true: one cast fires for several unit tokens (player, party1, raid3)
-local lastAt = 0
 
 function LT:Play()
 	local g = ns.db and ns.db.general
@@ -35,16 +34,16 @@ function LT:OnCast(unit, castGUID, spellID)
 	local g = ns.db and ns.db.general
 	if not (g and g.lifeTapSound) then return end
 	if not InGroup(unit) then return end
+	-- other players' spell IDs reach addons as secret values on Forever: read the ID from the cast's GUID then
+	-- ("Cast-3-4170-0-1-<spellID>-...")
 	spellID = S.Plain(spellID, nil)
+	if type(spellID) ~= "number" and ns.FiveSecond then spellID = ns.FiveSecond.SpellFromCast(castGUID) end
 	if not (spellID and LT.SPELLS[spellID]) then return end
 	castGUID = S.Plain(castGUID, nil)
 	if castGUID then
 		if seen[castGUID] then return end
 		seen[castGUID] = true
 	end
-	local now = GetTime()
-	if now - lastAt < 0.3 then return end
-	lastAt = now
 	LT:Play()
 end
 
