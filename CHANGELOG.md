@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- `/lattice lifetap` says which sound it played, and whether your own sound file was found.
+
 ## v0.11.8 (2026-12-12)
 - Fixed: the Life Tap groan didn't play for other warlocks in your group, only your own Life Tap.
 

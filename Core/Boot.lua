@@ -141,7 +141,13 @@ app:Command("lifetap", "lifetap", "turn the Life Tap groan on or off", function(
 	local g = ns.db.general
 	g.lifeTapSound = not g.lifeTapSound
 	ns:Printf("Life Tap groan: %s", g.lifeTapSound and "on" or "off")
-	if g.lifeTapSound then ns.LifeTap:Play() end
+	if g.lifeTapSound then
+		local ok, what = ns.LifeTap:Play()
+		ns:Printf("Played %s: %s", tostring(what), ok and "yes" or "no (is your game sound on?)")
+		if g.lifeTapCustom and what == "the game's grunt" then
+			ns:Printf("Your own sound wasn't found: Interface\Lattice\lifetap.ogg needs a full game restart after it's added.")
+		end
+	end
 end)
 app:Command("show", "show <spell>", "always show an aura (name or ID)", function(arg) auraList("show", arg) end)
 app:Command("hide", "hide <spell>", "never show an aura", function(arg) auraList("hide", arg) end)

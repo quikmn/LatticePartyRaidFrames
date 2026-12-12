@@ -24,10 +24,10 @@ function LT:Play()
 	local g = ns.db and ns.db.general
 	if g and g.lifeTapCustom then
 		for _, path in ipairs(LT.CUSTOM) do
-			if PlaySoundFile(path, "Master") then return true end
+			if PlaySoundFile(path, "Master") then return true, path end
 		end
 	end
-	return PlaySoundFile(LT.GAME_SOUND, "Master")
+	return PlaySoundFile(LT.GAME_SOUND, "Master"), "the game's grunt"
 end
 
 function LT:OnCast(unit, castGUID, spellID)
