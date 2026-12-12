@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.10 (2026-12-12)
 - Fixed the file path shown by `/lattice lifetap`.
 
 ## v0.11.9 (2026-12-12)
