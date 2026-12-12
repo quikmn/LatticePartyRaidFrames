@@ -440,8 +440,8 @@ step("aura filters: lists reach the containers", function()
 	check(A:RaidBuffSet()[10938] and A:RaidBuffSet()[19740], "raid buffs: all")
 	rb.which = "pick"; rb.pick = { intellect = true }
 	check(A:RaidBuffSet()[10156] and not A:RaidBuffSet()[10938], "raid buffs: picked only")
-	rb.extra = { 467 }
-	check(A:RaidBuffSet()[467], "raid buffs: extra spells")
+	rb.extra = { 20911 }
+	check(A:RaidBuffSet()[20911], "raid buffs: extra spells")
 	rb.which, rb.pick, rb.extra = old.which, old.pick, old.extra
 	check(ns.MissingBuff and ns.MissingBuff.HasBuff, "missing-buff module loaded")
 	for _, entry in ipairs(A.PRESETS.PRIEST) do
