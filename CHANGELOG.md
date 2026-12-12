@@ -1,6 +1,6 @@
 # Lattice Party & Raid Frames
 
-## Unreleased
+## v0.11.7 (2026-12-12)
 - The Life Tap groan now hears every version of Life Tap, and `/lattice lifetap` turns it on or off.
 
 ## v0.11.6 (2026-12-12)
