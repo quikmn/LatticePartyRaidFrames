@@ -53,13 +53,13 @@ end
 local function RaidBuffExtras(s)
 	local cfg = ns.db.auras.raidbuffs
 	cfg.extra = cfg.extra or {}
-	W.Note(s, "Want another buff in the row, like Thorns or Blessing of Sanctuary? Add it here. To keep one out, put it on |cffffffffNever show|r on the Aura filters page.", T.muted)
+	W.Note(s, "Want another buff in the row, like Blessing of Sanctuary? Add it here. To keep one out, put it on |cffffffffNever show|r on the Aura filters page.", T.muted)
 	local status
 	W.Input(s, { placeholder = "Spell name or ID", width = 220,
 		button = { label = "Also show", width = 100, onClick = function(text, box)
 			local ids = ns.Auras:ResolveSpells(text)
 			if #ids == 0 then
-				status.text:SetText("|cffef5d5dNo spell found. Type a spell you know, or its ID, like 467 for Thorns.|r")
+				status.text:SetText("|cffef5d5dNo spell found. Type a spell you know, or its ID, like 20911 for Blessing of Sanctuary.|r")
 				return
 			end
 			local have = {}

@@ -1,5 +1,8 @@
 # Lattice Party & Raid Frames
 
+## Unreleased
+- Thorns now shows in the buff row beside each frame, next to Mark of the Wild.
+
 ## v0.11.4 (2026-12-08)
 - The settings window no longer jumps when you drag or resize it: it follows your mouse and stays where you put it.
 

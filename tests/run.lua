@@ -432,6 +432,7 @@ step("aura filters: lists reach the containers", function()
 	check(sets.skip[10060] and sets.skip[12966], "skip should hold both lists")
 	check(A.ListSets({}).show == nil and A.ListSets({ [5] = false }).skip == nil, "empty and removed entries")
 	check(A.RAID_BUFFS[10938] and A.RAID_BUFFS[21564] and A.RAID_BUFFS[9885], "raid buffs: Fortitude, Prayer of Fortitude, Mark of the Wild")
+	check(A.RAID_BUFFS[467] and A.RAID_BUFFS[9910], "raid buffs: Thorns, in the left row like Mark of the Wild")
 	check(A.RaidBuffsShown() == not IsInRaid(), "raid buff row: party yes, raid no by default")
 	local rb = ns.db.auras.raidbuffs
 	local old = { which = rb.which, pick = rb.pick, extra = rb.extra }

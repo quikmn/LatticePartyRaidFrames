@@ -35,7 +35,7 @@ ns.Defaults.auras = {
 	-- unless inRaid. side = RIGHT | LEFT (outside the frame).
 	-- which: "mine" (buffs you can cast) | "all" | "pick" (the families ticked in pick); extra = more spell IDs
 	raidbuffs = { enabled = true, side = "LEFT", size = 18, max = 6, inRaid = false, which = "mine",
-		pick = { fortitude = true, spirit = true, shadow = true, wild = true, intellect = true,
+		pick = { fortitude = true, spirit = true, shadow = true, wild = true, thorns = true, intellect = true,
 			might = true, wisdom = true, kings = true, light = true },
 		extra = {} },
 	missingBuff = true, -- mark players missing your class's long buff (Modules/MissingBuff.lua)
@@ -407,6 +407,8 @@ A.BUFF_FAMILIES = {
 	shadow    = { 976, 977, 1279, 7235, 7241, 7242, 7243, 7244, 10957, 10958, 16874, 17548, 27683 }, -- Shadow Protection
 	wild      = { 1126, 5232, 5234, 5286, 5287, 6756, 8907, 8908, 9884, 9885, 16878, 24752, 364163, 1291335, 1310503,
 		21849, 21850 }, -- Mark of the Wild, Gift of the Wild
+	thorns    = { 467, 782, 1075, 8914, 9756, 9910, 15438, 16877, 21335, 21337, 22128, 22351, 22696, 25640, 25777,
+		438294, 438326, 1213813, 1213816, 1213834, 1236308, 1291338, 1312955 }, -- Thorns (every Thorns in the client)
 	intellect = { 1459, 1460, 1461, 10156, 10157, 13326, 16876, 364161, 23028 }, -- Arcane Intellect, Arcane Brilliance
 	might     = { 19740, 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 }, -- Blessing of Might, Greater
 	wisdom    = { 19742, 19850, 19852, 19853, 19854, 25290, 25894, 25918 }, -- Blessing of Wisdom, Greater
@@ -419,6 +421,7 @@ A.BUFF_FAMILY_INFO = {
 	{ key = "spirit",    label = "Divine Spirit", class = "Priest", cast = "Divine Spirit" },
 	{ key = "shadow",    label = "Shadow Protection", class = "Priest", cast = "Shadow Protection" },
 	{ key = "wild",      label = "Mark of the Wild", class = "Druid", cast = "Mark of the Wild" },
+	{ key = "thorns",    label = "Thorns", class = "Druid", cast = "Thorns" },
 	{ key = "intellect", label = "Arcane Intellect", class = "Mage", cast = "Arcane Intellect" },
 	{ key = "might",     label = "Blessing of Might", class = "Paladin", cast = "Blessing of Might" },
 	{ key = "wisdom",    label = "Blessing of Wisdom", class = "Paladin", cast = "Blessing of Wisdom" },
