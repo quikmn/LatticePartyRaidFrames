@@ -2,7 +2,7 @@
 ## Title: Khalia Raid Frames
 ## Notes: Clean, easy-to-configure party & raid frames with click-casting, aura indicators and dispel highlights.
 ## Author: quikmn
-## Version: 0.11.11
+## Version: 0.12.0
 ## SavedVariables: KhaliaRaidFramesDB
 ## OptionalDeps: LatticePartyRaidFrames
 ## IconTexture: Interface\AddOns\KhaliaRaidFrames\Media\icon

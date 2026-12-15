@@ -1,6 +1,6 @@
 # Khalia Raid Frames
 
-## Unreleased
+## v0.12.0 (2026-12-15)
 - Lattice has a new name: **Khalia Raid Frames**. Same addon, same frames, and your settings, profiles and click-casting come along when you update.
 - `/khalia` (or `/krf`) opens the settings. `/lattice` and `/lat` keep working for old macros, unless another addon of yours uses those words.
 - After updating you'll see two entries in your addon list for a moment: the small "settings from Lattice" one carries your settings over the first time you log in, then turns itself off.
