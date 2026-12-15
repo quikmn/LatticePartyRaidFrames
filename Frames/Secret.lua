@@ -1,4 +1,4 @@
--- Lattice: helpers for Forever's secret values.
+-- Khalia: helpers for Forever's secret values.
 --
 -- Rules (from the 1.60.1 API docs):
 --  * UnitHealth / UnitHealthMissing / UnitHealthPercent / incoming heals / absorbs,

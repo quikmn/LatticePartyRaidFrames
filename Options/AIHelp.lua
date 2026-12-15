@@ -1,6 +1,6 @@
--- Lattice: the settings for chat and AI help ("/lattice ai", "/lattice apply", "/lattice <setting> <value>").
+-- Khalia: the settings for chat and AI help ("/khalia ai", "/khalia apply", "/khalia <setting> <value>").
 --
--- Lattice draws its own settings window, so EverlookUI's app has no registered settings. This hands it every control
+-- Khalia draws its own settings window, so EverlookUI's app has no registered settings. This hands it every control
 -- in the window that has a key (Options.Bind's path, or opt.key; the Layout page's controls once per layout), read
 -- from the real controls: the same label, help, range, choices, get and set as in the window, grouped by page and
 -- heading. Controls without a key (the "Layout to edit" picker, the hover-cast and click-cast draft fields, profile
@@ -117,6 +117,6 @@ function AI.Extra()
 		"Changes to the frames made in combat wait until combat ends, then apply by themselves.",
 		"Not settable from the apply window (the player does these in the settings window): click-casting bindings, "
 			.. "hover-cast keys, profiles, adding or removing spell indicators, and adding spells to the raid buff row. "
-			.. "Aura filters by spell have chat commands: /lattice show <spell>, /lattice hide <spell>, /lattice unlist <spell>.",
+			.. "Aura filters by spell have chat commands: /khalia show <spell>, /khalia hide <spell>, /khalia unlist <spell>.",
 	}, "\n")
 end

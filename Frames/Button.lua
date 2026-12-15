@@ -1,4 +1,4 @@
--- Lattice: unit button visuals and updates.
+-- Khalia: unit button visuals and updates.
 --
 -- Secure buttons (from the headers) only carry click attributes. Everything
 -- visible lives on `btn.visual`, a plain child frame, so range fading
@@ -14,7 +14,8 @@ B.byUnit = {}    -- unit token -> { [btn] = true }
 local issecret = S.IsSecret
 
 local TEXTURES = {
-	lattice  = "Interface\\AddOns\\LatticePartyRaidFrames\\Media\\Bar",
+	khalia   = "Interface\\AddOns\\KhaliaRaidFrames\\Media\\Bar",
+	lattice  = "Interface\\AddOns\\KhaliaRaidFrames\\Media\\Bar", -- the same texture under its name before 0.12.0 (shared profile strings)
 	flat     = "Interface\\Buttons\\WHITE8X8",
 	smooth   = "Interface\\TargetingFrame\\UI-StatusBar",
 	raid     = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill",
@@ -161,8 +162,8 @@ end
 -- Real secure buttons
 ------------------------------------------------------------------------
 function B:Setup(btn)
-	if btn.latticeReady then return end
-	btn.latticeReady = true
+	if btn.khaliaReady then return end
+	btn.khaliaReady = true
 	self:Build(btn)
 
 	btn:RegisterForClicks("AnyUp")
@@ -231,7 +232,7 @@ function B.PowerRuleAllows(rules, token, role)
 end
 
 function B:WantsPower(btn)
-	local L = btn.latticeLayout or ns.db.layouts.party
+	local L = btn.khaliaLayout or ns.db.layouts.party
 	local A = Appearance()
 	if not L.showPower or A.powerHeight <= 0 then return false end
 	local unit = btn.unit
@@ -282,7 +283,7 @@ end
 ------------------------------------------------------------------------
 function B:ApplyLayout(btn)
 	local A = Appearance()
-	local L = btn.latticeLayout or ns.db.layouts.party
+	local L = btn.khaliaLayout or ns.db.layouts.party
 	local v = btn.visual
 	local w, h = L.width, L.height
 	local bs = A.borderSize

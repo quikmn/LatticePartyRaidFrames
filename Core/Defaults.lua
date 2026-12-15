@@ -1,4 +1,4 @@
--- Lattice: default profile. Saved profiles only store differences from this.
+-- Khalia: default profile. Saved profiles only store differences from this.
 local _, ns = ...
 
 local function layout(o)
@@ -24,7 +24,7 @@ ns.Defaults = {
 	general = {
 		enabled = true,
 		lifeTapSound = false,  -- a groan when a warlock Life Taps (Modules/LifeTap.lua)
-		lifeTapCustom = false, -- play Interface\Lattice\lifetap.ogg instead of the game's grunt
+		lifeTapCustom = false, -- play Interface\Khalia\lifetap.ogg instead of the game's grunt
 		hideBlizzard = true,
 		largeRaidLayout = true,
 		largeRaidThreshold = 25,
@@ -61,7 +61,7 @@ ns.Defaults = {
 	},
 
 	appearance = {
-		texture = "lattice",           -- lattice | flat | smooth | raid
+		texture = "khalia",           -- khalia | flat | smooth | raid
 		healthColor = "class",         -- class | custom | gradient (gradient = by health %, via color curve)
 		customHealthColor = { 0.18, 0.80, 0.44, 1 },
 		backgroundColor = { 0.07, 0.07, 0.08, 0.92 },

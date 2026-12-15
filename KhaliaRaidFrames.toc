@@ -1,13 +1,14 @@
 ## Interface: 16001
-## Title: Lattice
+## Title: Khalia Raid Frames
 ## Notes: Clean, easy-to-configure party & raid frames with click-casting, aura indicators and dispel highlights.
 ## Author: quikmn
 ## Version: 0.11.11
-## SavedVariables: LatticeDB
-## IconTexture: Interface\AddOns\LatticePartyRaidFrames\Media\icon
-## AddonCompartmentFunc: Lattice_OnCompartmentClick
-## AddonCompartmentFuncOnEnter: Lattice_OnCompartmentEnter
-## AddonCompartmentFuncOnLeave: Lattice_OnCompartmentLeave
+## SavedVariables: KhaliaRaidFramesDB
+## OptionalDeps: LatticePartyRaidFrames
+## IconTexture: Interface\AddOns\KhaliaRaidFrames\Media\icon
+## AddonCompartmentFunc: KhaliaRaidFrames_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: KhaliaRaidFrames_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: KhaliaRaidFrames_OnCompartmentLeave
 
 Libs\LibStub\LibStub.lua
 Libs\EverlookUI\EverlookUI.lua

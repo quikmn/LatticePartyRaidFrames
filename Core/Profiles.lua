@@ -1,4 +1,4 @@
--- Lattice: profile management, spec auto-switching, import/export strings.
+-- Khalia: profile management, spec auto-switching, import/export strings.
 local _, ns = ...
 local U, DB = ns.Util, ns.Database
 local P = {}
@@ -117,7 +117,7 @@ function P:Export(name, withCasting)
 	if not src then return nil, "Profile not found." end
 	local data = U.CopyTable(src)
 	U.StripDefaults(data, ns.Defaults)
-	local payload = { v = 1, addon = "Lattice", profile = data }
+	local payload = { v = 1, addon = "Lattice", profile = data } -- the format's tag since 0.1: versions before the rename read these strings too
 	if withCasting and ns.char then
 		local _, class = UnitClass("player")
 		payload.casting = { class = class, bindings = U.CopyTable(ns.char.bindings or {}),
@@ -135,12 +135,12 @@ function P:Decode(str)
 	if not E then return nil, "This client has no encoding API." end
 	str = (str or ""):gsub("%s", "")
 	if str:sub(1, #EXPORT_PREFIX) ~= EXPORT_PREFIX then
-		return nil, "That doesn't look like a Lattice profile string."
+		return nil, "That doesn't look like a Khalia Raid Frames profile string."
 	end
 	local ok, payload = pcall(function()
 		return E.DeserializeCBOR(E.DecompressString(E.DecodeBase64(str:sub(#EXPORT_PREFIX + 1))))
 	end)
-	if not ok or type(payload) ~= "table" or payload.addon ~= "Lattice" or type(payload.profile) ~= "table" then
+	if not ok or type(payload) ~= "table" or (payload.addon ~= "Lattice" and payload.addon ~= "Khalia") or type(payload.profile) ~= "table" then
 		return nil, "The profile string is damaged or incomplete."
 	end
 	return payload.profile, payload
@@ -168,7 +168,7 @@ function P:Import(str, name, takeCasting)
 	if takeCasting and c then
 		local _, class = UnitClass("player")
 		if c.class == class and type(c.bindings) == "table" then
-			-- a pasted string is untrusted: keep only bindings Lattice can apply
+			-- a pasted string is untrusted: keep only bindings Khalia can apply
 			ns.char.bindings = ns.ClickCast.CleanBindings(c.bindings)
 			ns.char.hover = ns.HoverCast.CleanList(c.hover)
 			ns.ClickCast:Sort()

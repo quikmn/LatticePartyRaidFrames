@@ -52,7 +52,7 @@ local MOD_ITEMS = {
 
 O:RegisterPage("clickcast", "Click-casting", nil, function(s)
 	W.Header(s, "Click-casting", "Click a frame to cast on that player. Bindings are saved per character.")
-	W.Note(s, "|cffffffffCtrl+Alt+Right-click|r opens Lattice's own frame menu (tank choice, aura filters) unless you bind it to something here.")
+	W.Note(s, "|cffffffffCtrl+Alt+Right-click|r opens Khalia's own frame menu (tank choice, aura filters) unless you bind it to something here.")
 	if InCombatLockdown() then
 		W.Note(s, "|cffffcc66You're in combat. Changes apply when combat ends.|r")
 	end

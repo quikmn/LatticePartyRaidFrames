@@ -21,7 +21,7 @@ local function L(key, opt, layouts, disabledFor)
 end
 
 O:RegisterPage("layout", "Layout", nil, function(s)
-	W.Header(s, "Layout", "Size and arrangement. Party, raid and large raid each have their own layout; Lattice switches between them as your group changes.")
+	W.Header(s, "Layout", "Size and arrangement. Party, raid and large raid each have their own layout; Khalia switches between them as your group changes.")
 
 	W.Toggle(s, Bind("general.largeRaidLayout", "layout", {
 		label = "Use the large raid layout in big raids",
@@ -93,7 +93,7 @@ O:RegisterPage("layout", "Layout", nil, function(s)
 	W.Toggle(s, L("collapseEmptyGroups", { label = "Close gaps left by empty groups", disabled = notGroups }, RAIDS, modeIsNot("groups")))
 	W.Dropdown(s, L("innerSort", {
 		label = "Order inside each group",
-		desc = "Tanks go on top of their group, also the tank Lattice guessed when nobody set roles.",
+		desc = "Tanks go on top of their group, also the tank Khalia guessed when nobody set roles.",
 		items = { { value = "TANK", text = "Tanks first" }, { value = "NONE", text = "Group order" }, { value = "CLASS", text = "Class" }, { value = "ROLE", text = "Tank, healer, damage" } },
 		disabled = notGroups,
 	}, RAIDS, modeIsNot("groups")))

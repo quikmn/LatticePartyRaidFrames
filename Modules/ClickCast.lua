@@ -1,4 +1,4 @@
--- Lattice: click-casting via secure unit button attributes.
+-- Khalia: click-casting via secure unit button attributes.
 --
 -- Bindings are stored per character (ns.char.bindings) as a list of
 --   { button = 1..5, mods = "" | "shift" | "ctrl" | "alt" | "alt-ctrl" | ..., action = ACTION, value = ... }
@@ -132,7 +132,7 @@ function CC:ApplyTo(button)
 			button:SetAttribute(p .. "macrotext" .. n, b.value)
 		end
 	end
-	-- Ctrl+Alt+Right-click opens Lattice's own menu (Modules/UnitMenu.lua) unless it is bound.
+	-- Ctrl+Alt+Right-click opens Khalia's own menu (Modules/UnitMenu.lua) unless it is bound.
 	-- An unknown type makes the secure click do nothing, so no unit menu pops up with it.
 	local M = ns.UnitMenu
 	if M and M:Enabled() then

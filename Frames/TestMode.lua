@@ -1,4 +1,4 @@
--- Lattice: preview frames with fake data, so layouts can be tuned while solo.
+-- Khalia: preview frames with fake data, so layouts can be tuned while solo.
 -- Uses plain (non-secure) buttons with the same visuals as the real ones.
 local _, ns = ...
 local U = ns.Util
@@ -109,7 +109,7 @@ local function Render(btn)
 
 	-- Same power bar rules as real frames (rogues hide energy, warriors show rage only when tanking, ...).
 	local token = FAKE_POWER[d.class] or "MANA"
-	local L = btn.latticeLayout or ns.db.layouts.party
+	local L = btn.khaliaLayout or ns.db.layouts.party
 	local wants = L.showPower and A.powerHeight > 0 and ns.Buttons.PowerRuleAllows(A.powerRules, token, d.role)
 	ns.Buttons:SetPowerShown(btn, wants)
 	v.power:SetMinMaxValues(0, 100)
@@ -205,7 +205,7 @@ local function Arrange()
 	for i = 1, 40 do
 		local btn = fakes[i] or MakeFake(i)
 		if i <= T.size then
-			btn.latticeLayout = L
+			btn.khaliaLayout = L
 			btn:SetSize(L.width, L.height)
 			ns.Buttons:ApplyLayout(btn)
 			local idx = i - 1

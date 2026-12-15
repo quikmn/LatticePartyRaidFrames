@@ -1,13 +1,13 @@
--- Lattice: who is the tank?
+-- Khalia: who is the tank?
 --
 -- Most Forever groups have no assigned roles (UnitGroupRolesAssigned says
--- "NONE"), so Lattice guesses the tank from things it can see:
+-- "NONE"), so Khalia guesses the tank from things it can see:
 --   * the raid's main tank flag (and, weaker, main assist)
 --   * Defensive Stance, Bear / Dire Bear Form, Righteous Fury
 --   * in a group of exactly five: the single most likely player, or the only
 --     Warrior when nothing else tells them apart
 -- Assigned roles always win, and a per-player choice made by the user beats
--- everything (Ctrl+Alt+Right-click a frame, or /lattice tank <name>).
+-- everything (Ctrl+Alt+Right-click a frame, or /khalia tank <name>).
 --
 -- Everything is event driven. Aura reads only happen out of combat (they are
 -- not allowed for addons in combat); the last result is kept meanwhile. The

@@ -1,4 +1,4 @@
--- Lattice: marks players who are missing your class's long buff (a priest's Fortitude, a mage's Arcane Intellect, a
+-- Khalia: marks players who are missing your class's long buff (a priest's Fortitude, a mage's Arcane Intellect, a
 -- druid's Mark of the Wild): that buff's icon with a red edge in the frame's bottom-right corner.
 -- Other players' auras can only be read out of combat on Forever, so the marks are worked out then and kept in combat.
 local _, ns = ...

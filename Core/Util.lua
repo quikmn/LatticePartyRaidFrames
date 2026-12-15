@@ -1,4 +1,4 @@
--- Lattice: generic helpers (tables, colors, drawing).
+-- Khalia: generic helpers (tables, colors, drawing).
 local _, ns = ...
 local U = {}
 ns.Util = U

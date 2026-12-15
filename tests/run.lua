@@ -1,7 +1,7 @@
--- Offline test run for Lattice. Loads the addon in TOC order against wowmock.lua
+-- Offline test run for Khalia. Loads the addon in TOC order against wowmock.lua
 -- and drives login, group changes, combat, options pages, preview and profiles.
 local ROOT = ...
-local ADDON = "Lattice"
+local ADDON = "KhaliaRaidFrames"
 local ns = {}
 local failures, passes = {}, 0
 
@@ -37,7 +37,7 @@ end
 
 -- Load files listed in the TOC
 step("load TOC files", function()
-	local toc = assert(io.open(ROOT .. "/LatticePartyRaidFrames.toc")):read("*a")
+	local toc = assert(io.open(ROOT .. "/KhaliaRaidFrames.toc")):read("*a")
 	for line in toc:gmatch("[^\r\n]+") do
 		if not line:match("^%s*#") and line:match("%.lua%s*$") then
 			local path = ROOT .. "/" .. line:gsub("\\", "/"):gsub("%s+$", "")
@@ -149,7 +149,7 @@ step("raid groups: tanks on top of their group by default", function()
 	check(ns.db.layouts.raid.innerSort == "TANK", "default order should be tanks first")
 	check(first(1) == "raid2", "group 1: the tank (raid2) should be first, got " .. tostring(first(1)))
 	check(first(2) == "raid6", "group 2 without a tank keeps group order, got " .. tostring(first(2)))
-	-- a tank Lattice marks (guess or the player's own pick) moves up too
+	-- a tank Khalia marks (guess or the player's own pick) moves up too
 	ns.Roles:SetOverride("raid8", "tank")
 	MOCK.RunTimers()
 	H:ApplyRaid()
@@ -204,7 +204,7 @@ step("pet frames follow the group", function()
 	for child in ns.Headers.Children(ns.Headers.pets) do
 		local u = child:GetAttribute("unit")
 		if u and child.__shown then found[u] = true end
-		check(child.latticeReady, "pet button not decorated (created late?)")
+		check(child.khaliaReady, "pet button not decorated (created late?)")
 	end
 	check(found.pet and found.partypet2, "expected pet and partypet2 frames")
 	for _, b in ipairs(ns.Buttons.all) do
@@ -220,7 +220,7 @@ step("hover-cast keys", function()
 	check(HC:Add({ key = "shift-1", action = "spell", value = 139, fallback = true }), "add failed")
 	check(HC:Add({ key = "CTRL-SHIFT-2", action = "spell", value = 2061, fallback = false }), "add 2 failed")
 	MOCK.RunTimers()
-	check(MOCK.bindings["SHIFT-1"] == "LatticeHoverCast2" or MOCK.bindings["SHIFT-1"] == "LatticeHoverCast1", "SHIFT-1 not bound")
+	check(MOCK.bindings["SHIFT-1"] == "KhaliaHoverCast2" or MOCK.bindings["SHIFT-1"] == "KhaliaHoverCast1", "SHIFT-1 not bound")
 	local function textFor(key)
 		local b = _G[MOCK.bindings[key]]
 		return b and b:GetAttribute("macrotext") or ""
@@ -339,10 +339,10 @@ step("tank guessing: in a party", function()
 	MOCK.RunTimers()
 	check(R:IsTank("party3") and not R:IsTank("party1"), "bear should take over")
 	-- the user says the druid is not a tank
-	SlashCmdList.LATTICE("notank party3")
+	SlashCmdList.KHALIARAIDFRAMES("notank party3")
 	MOCK.RunTimers()
 	check(not R:IsTank("party3") and R:IsTank("party1"), "notank override ignored")
-	SlashCmdList.LATTICE("autotank party3")
+	SlashCmdList.KHALIARAIDFRAMES("autotank party3")
 	MOCK.units.party3.ptype = "MANA"
 	MOCK.Fire("UNIT_DISPLAYPOWER", "party3")
 	MOCK.RunTimers()
@@ -361,7 +361,7 @@ step("tank guessing: in a party", function()
 	MOCK.Fire("PLAYER_REGEN_ENABLED")
 	MOCK.RunTimers()
 	check(not R:IsTank("party1"), "stance gone after combat: two warriors, no guess")
-	SlashCmdList.LATTICE("tanks")
+	SlashCmdList.KHALIARAIDFRAMES("tanks")
 	-- raid main tank flag
 	MOCK.SetGroup(20, true)
 	MOCK.assignments.raid7 = "MAINTANK"
@@ -772,10 +772,10 @@ end)
 step("options window: a family window that drags from its title bar; every page opens, with its line icon", function()
 	local app = ns.app
 	ns.Options:Open("general")
-	local f = LatticeOptionsWindow
+	local f = KhaliaOptionsWindow
 	check(f == app.window and f:IsShown(), "not the EverlookUI app window")
 	local bar = f.titleBar
-	check(bar and bar.title:GetText() == "Lattice", "no title bar with the name")
+	check(bar and bar.title:GetText() == "Khalia Raid Frames", "no title bar with the name")
 	-- moving is the family's own (EverlookUI 30): the window follows the mouse, never the game's mover
 	local EUI = LibStub("EverlookUI-1")
 	rawset(f, "StartMoving", function() error("the game's mover must not be used") end)
@@ -817,7 +817,7 @@ end)
 step("options search: finds controls on every page, live, and puts them back", function()
 	local O = ns.Options
 	O:Open("general")
-	local f = LatticeOptionsWindow
+	local f = KhaliaOptionsWindow
 	check(f.searchBox and f.results, "no search box")
 	-- word starts on another page, with its path
 	local results = O:Search("opacity out")
@@ -825,7 +825,7 @@ step("options search: finds controls on every page, live, and puts them back", f
 	check(results[1].entry.path:find("^General"), "path: " .. results[1].entry.path)
 	local slider = results[1].entry.frame
 	check(slider:GetParent() == f.results.child, "control not listed in the results")
-	check(#O:Search("FRAMES show lattice") >= 1, "multi-word search")
+	check(#O:Search("FRAMES show khalia") >= 1, "multi-word search")
 	local seen = {}
 	for _, e in ipairs(O:SearchEntries()) do seen[e.sectionId] = true end
 	check(seen.general and seen.appearance and seen.layout, "pages not indexed")
@@ -877,7 +877,7 @@ step("settings: the wheel scrolls the page, text areas only while typing, slider
 		sf.GetVerticalScroll = function(self) return self.__vs or 0 end
 	end
 	local page
-	for _, c in ipairs(LatticeOptionsWindow.content.__children) do
+	for _, c in ipairs(KhaliaOptionsWindow.content.__children) do
 		if c.__kind == "ScrollFrame" and c:IsShown() then page = c end
 	end
 	check(page and page.track, "no page scroll with a bar")
@@ -951,50 +951,54 @@ step("profiles: create, switch, export, import, delete", function()
 end)
 
 step("slash commands", function()
-	SlashCmdList.LATTICE("")
-	SlashCmdList.LATTICE("probe")
-	SlashCmdList.LATTICE("status")
-	SlashCmdList.LATTICE("preview 10")
-	SlashCmdList.LATTICE("preview")
-	SlashCmdList.LATTICE("hide 1243")
+	SlashCmdList.KHALIARAIDFRAMES("")
+	SlashCmdList.KHALIARAIDFRAMES("probe")
+	SlashCmdList.KHALIARAIDFRAMES("status")
+	SlashCmdList.KHALIARAIDFRAMES("preview 10")
+	SlashCmdList.KHALIARAIDFRAMES("preview")
+	SlashCmdList.KHALIARAIDFRAMES("hide 1243")
 	assert(ns.Auras:ListMode(1243) == "hide", "slash hide")
-	SlashCmdList.LATTICE("unlist 1243")
+	SlashCmdList.KHALIARAIDFRAMES("unlist 1243")
 	assert(ns.Auras:ListMode(1243) == nil, "slash unlist")
-	SlashCmdList.LATTICE("show nosuchspell")
-	SlashCmdList.LATTICE("help")
+	SlashCmdList.KHALIARAIDFRAMES("show nosuchspell")
+	SlashCmdList.KHALIARAIDFRAMES("help")
 end)
 
 step("chat commands follow the shared EverlookDB pattern", function()
-	check(SLASH_LATTICE1 == "/lattice" and SLASH_LATTICE2 == "/lat", "slash words")
+	check(SLASH_KHALIARAIDFRAMES1 == "/khalia" and SLASH_KHALIARAIDFRAMES2 == "/krf", "slash words")
+	-- the words from before the rename stay for old macros (no other addon called Lattice is installed here)
+	check(SLASH_KHALIARAIDFRAMES3 == "/lattice" and SLASH_KHALIARAIDFRAMES4 == "/lat" and SLASH_KHALIARAIDFRAMES5 == nil, "old slash words")
+	check(rawget(_G, "SLASH_LATTICE1") == nil and SlashCmdList.LATTICE == nil and rawget(_G, "LatticeDB") == nil
+		and rawget(_G, "Lattice") == nil, "a name that belongs to the other Lattice addon was set")
 	local function logText() return table.concat(MOCK.log or {}, "\n") end
 	MOCK.log = {}
-	SlashCmdList.LATTICE("?")
+	SlashCmdList.KHALIARAIDFRAMES("?")
 	local help = logText()
-	for _, want in ipairs({ "/lattice preview [5||10||20||25||40]", "/lattice tank [name]", "/lattice unlock || lock",
-		"/lattice show <spell>", "/lattice search <words>", "/lattice status || version || help", "Also works as /lat" }) do
+	for _, want in ipairs({ "/khalia preview [5||10||20||25||40]", "/khalia tank [name]", "/khalia unlock || lock",
+		"/khalia show <spell>", "/khalia search <words>", "/khalia status || version || help", "Also works as /krf" }) do
 		check(help:find(want, 1, true), "help lacks " .. want .. ": " .. help)
 	end
 	MOCK.log = {}
-	SlashCmdList.LATTICE("tnaks")
-	check(logText():find("Did you mean /lattice tanks?", 1, true), "typo: " .. logText())
+	SlashCmdList.KHALIARAIDFRAMES("tnaks")
+	check(logText():find("Did you mean /khalia tanks?", 1, true), "typo: " .. logText())
 	MOCK.log = {}
-	SlashCmdList.LATTICE("version")
-	check(logText():find("Lattice", 1, true), "version: " .. logText())
+	SlashCmdList.KHALIARAIDFRAMES("version")
+	check(logText():find("Khalia", 1, true), "version: " .. logText())
 	MOCK.log = {}
-	SlashCmdList.LATTICE("get")
+	SlashCmdList.KHALIARAIDFRAMES("get")
 	check(logText():find("general.enabled|r = on", 1, true), "get lists the window's settings: " .. logText())
-	SlashCmdList.LATTICE("search Range")
-	check(LatticeOptionsWindow:IsShown() and LatticeOptionsWindow.searchBox:GetText() == "range", "search: " .. tostring(LatticeOptionsWindow.searchBox:GetText()))
+	SlashCmdList.KHALIARAIDFRAMES("search Range")
+	check(KhaliaOptionsWindow:IsShown() and KhaliaOptionsWindow.searchBox:GetText() == "range", "search: " .. tostring(KhaliaOptionsWindow.searchBox:GetText()))
 	ns.Options:StopSearch()
-	SlashCmdList.LATTICE("")
-	check(not LatticeOptionsWindow:IsShown(), "bare /lattice toggles the window closed")
-	SlashCmdList.LATTICE("config")
-	check(LatticeOptionsWindow:IsShown(), "/lattice config opens it")
+	SlashCmdList.KHALIARAIDFRAMES("")
+	check(not KhaliaOptionsWindow:IsShown(), "bare /khalia toggles the window closed")
+	SlashCmdList.KHALIARAIDFRAMES("config")
+	check(KhaliaOptionsWindow:IsShown(), "/khalia config opens it")
 end)
 
 step("feedback link", function()
-	SlashCmdList.LATTICE("feedback")
-	local d = LatticeFeedbackWindow
+	SlashCmdList.KHALIARAIDFRAMES("feedback")
+	local d = KhaliaFeedbackWindow
 	check(d and d:IsShown(), "feedback window not shown")
 	check(d.box:GetText() == ns.FEEDBACK_URL, "feedback box doesn't hold the URL")
 	d.box:SetText("typed over")
@@ -1010,17 +1014,18 @@ end)
 
 step("options window closes on Escape without UISpecialFrames", function()
 	ns.Options:Open()
-	check(LatticeOptionsWindow:IsShown(), "options window not shown")
-	LatticeOptionsWindow:GetScript("OnKeyDown")(LatticeOptionsWindow, "A")
-	check(LatticeOptionsWindow:IsShown(), "a normal key closed the window")
-	LatticeOptionsWindow:GetScript("OnKeyDown")(LatticeOptionsWindow, "ESCAPE")
-	check(not LatticeOptionsWindow:IsShown(), "escape didn't close the window")
+	check(KhaliaOptionsWindow:IsShown(), "options window not shown")
+	KhaliaOptionsWindow:GetScript("OnKeyDown")(KhaliaOptionsWindow, "A")
+	check(KhaliaOptionsWindow:IsShown(), "a normal key closed the window")
+	KhaliaOptionsWindow:GetScript("OnKeyDown")(KhaliaOptionsWindow, "ESCAPE")
+	check(not KhaliaOptionsWindow:IsShown(), "escape didn't close the window")
 end)
 
 step("no taint: Blizzard globals and frames left alone", function()
 	local allowed = {
-		LatticeDB = true, SLASH_LATTICE1 = true, SLASH_LATTICE2 = true,
-		Lattice_OnCompartmentClick = true, Lattice_OnCompartmentEnter = true, Lattice_OnCompartmentLeave = true,
+		KhaliaRaidFramesDB = true, SLASH_KHALIARAIDFRAMES1 = true, SLASH_KHALIARAIDFRAMES2 = true,
+		SLASH_KHALIARAIDFRAMES3 = true, SLASH_KHALIARAIDFRAMES4 = true,
+		KhaliaRaidFrames_OnCompartmentClick = true, KhaliaRaidFrames_OnCompartmentEnter = true, KhaliaRaidFrames_OnCompartmentLeave = true,
 	}
 	for k in pairs(globalWrites) do
 		check(allowed[k], "addon assigned the global " .. tostring(k))
@@ -1077,12 +1082,12 @@ step("lock and unlock: explicit commands, chat line, combat drops a held box", f
 	if M:IsUnlocked() then M:SetUnlocked(false, true) end
 	local synced = 0
 	ns:Listen("MoverChanged", function() synced = synced + 1 end)
-	SlashCmdList.LATTICE("lock")
-	check(not M:IsUnlocked(), "/lattice lock unlocked the frames")
-	SlashCmdList.LATTICE("unlock")
-	check(M:IsUnlocked(), "/lattice unlock didn't unlock")
-	SlashCmdList.LATTICE("unlock")
-	check(M:IsUnlocked(), "/lattice unlock twice locked again")
+	SlashCmdList.KHALIARAIDFRAMES("lock")
+	check(not M:IsUnlocked(), "/khalia lock unlocked the frames")
+	SlashCmdList.KHALIARAIDFRAMES("unlock")
+	check(M:IsUnlocked(), "/khalia unlock didn't unlock")
+	SlashCmdList.KHALIARAIDFRAMES("unlock")
+	check(M:IsUnlocked(), "/khalia unlock twice locked again")
 	check(synced == 1, "window not told about the change (" .. synced .. ")")
 	local a = M:GetAnchor("party")
 	local stopped = false
@@ -1121,8 +1126,8 @@ step("blank profile names are refused; chat escapes typed text", function()
 	check(not ns.Profiles:Create("   "), "blank profile name accepted")
 	check(not ns.Profiles:Rename(ns.Database:ActiveName(), ""), "blank rename accepted")
 	check(ns.Escape("a|cffb") == "a||cffb", "| not escaped")
-	SlashCmdList.LATTICE("hide |cffnothing")
-	SlashCmdList.LATTICE("show")
+	SlashCmdList.KHALIARAIDFRAMES("hide |cffnothing")
+	SlashCmdList.KHALIARAIDFRAMES("show")
 end)
 
 step("enemy hover keys list harmful spells, not everything that isn't helpful", function()
@@ -1200,7 +1205,7 @@ end)
 step("hover-casting: \"cast on me\" is on for new keys in a fresh profile, off in profiles saved before", function()
 	-- this run started with no saved variables: a new install
 	check(ns.db.general.hoverCastSelf == true, "fresh profile: expected on, got " .. tostring(ns.db.general.hoverCastSelf))
-	check(LatticeDB.schema == ns.Database.SCHEMA, "a new install should start at the newest schema")
+	check(KhaliaRaidFramesDB.schema == ns.Database.SCHEMA, "a new install should start at the newest schema")
 	-- saved before the change (schema 3): every profile without the key gets an explicit off
 	local sv = { schema = 3, profiles = {
 		Default = {},
@@ -1253,15 +1258,15 @@ step("hover-casting: \"cast on me\" is on for new keys in a fresh profile, off i
 	O:Toggle()
 end)
 
-step("AI help: /lattice ai lists the window's settings by page, per layout, and nothing that isn't a setting", function()
+step("AI help: /khalia ai lists the window's settings by page, per layout, and nothing that isn't a setting", function()
 	local app = ns.app
 	MOCK.log = {}
-	check(app:HandleSlash("ai") == "ai", "/lattice ai not handled")
-	local f = LatticeAiHelpWindow
+	check(app:HandleSlash("ai") == "ai", "/khalia ai not handled")
+	local f = KhaliaAiHelpWindow
 	check(f and f:IsShown(), "AI help window not shown")
 	local t = f.box:GetText()
 	for _, want in ipairs({
-		"Lattice draws party and raid frames",
+		"Khalia Raid Frames draws party and raid frames",
 		"General \194\187 Range:\n- general.rangeFade: Fade players who are out of range. On/off. Now: on. Default: on.",
 		"- layouts.party.width: Width (Party). Number 30 to 200, step 1. Now: 116. Default: 116.",
 		"- layouts.raid40.width: Width (Large raid). Number 30 to 200, step 1.",
@@ -1271,7 +1276,7 @@ step("AI help: /lattice ai lists the window's settings by page, per layout, and 
 		"- appearance.backgroundColor: Background color. Colour: hex rrggbb, or r g b a",
 		"- general.hideBlizzard:",
 		"- auras.raidbuffs.which:",
-		"MORE ABOUT LATTICE",
+		"MORE ABOUT KHALIA RAID FRAMES",
 	}) do
 		check(t:find(want, 1, true), "AI text lacks: " .. want)
 	end
@@ -1282,20 +1287,20 @@ step("AI help: /lattice ai lists the window's settings by page, per layout, and 
 	f:Hide()
 	-- the settings window's button: plain (the page keeps its one gold button), opens it, closes nothing
 	ns.Options:Open("general")
-	local b = LatticeOptionsWindow.aiButton
+	local b = KhaliaOptionsWindow.aiButton
 	check(b, "no AI help button in the settings window")
 	check(b.def and b.def.style ~= "accent", "the AI help button is a gold/primary one")
 	b:GetScript("OnClick")(b)
-	check(f:IsShown() and LatticeOptionsWindow:IsShown(), "the button didn't open AI help, or closed the settings window")
+	check(f:IsShown() and KhaliaOptionsWindow:IsShown(), "the button didn't open AI help, or closed the settings window")
 	f:Hide()
 	ns.Options:Toggle()
 end)
 
-step("AI help: /lattice apply previews, changes only listed settings with valid values, and waits for combat", function()
+step("AI help: /khalia apply previews, changes only listed settings with valid values, and waits for combat", function()
 	local app, db = ns.app, ns.db
 	local text = table.concat({
 		"# wider raid frames",
-		"/lattice layouts.raid.width 100",
+		"/khalia layouts.raid.width 100",
 		"layouts.raid.width 5000",
 		"layouts.party.orientation sideways",
 		"general.rangeAlpha 0.5",
@@ -1308,7 +1313,7 @@ step("AI help: /lattice apply previews, changes only listed settings with valid 
 		"/run print('hi')",
 		"reset",
 		"tank Bob",
-		"/lattice show 1243",
+		"/khalia show 1243",
 		"__index on",
 		"layouts.__index.width 90",
 	}, "\n")
@@ -1328,9 +1333,9 @@ step("AI help: /lattice apply previews, changes only listed settings with valid 
 	check(db.appearance.backgroundColor[1] == 1 and db.appearance.backgroundColor[4] == 0.5, "colour")
 	check(db.general.hoverCastSelf == false, "hover default")
 	check(ns.Auras:ListMode(1243) == nil, "the apply window ran a command")
-	-- the apply window: /lattice apply opens it with the lines
-	check(app:HandleSlash("apply layouts.raid.width 90 ; general.hoverCastSelf on") == "apply", "/lattice apply")
-	local w = LatticeAiApplyWindow
+	-- the apply window: /khalia apply opens it with the lines
+	check(app:HandleSlash("apply layouts.raid.width 90 ; general.hoverCastSelf on") == "apply", "/khalia apply")
+	local w = KhaliaAiApplyWindow
 	check(w and w:IsShown() and w.changes == 2, "apply window: " .. tostring(w and w.changes))
 	w:Hide()
 	-- in combat: nothing changes until it ends, then everything that waited
@@ -1344,7 +1349,7 @@ step("AI help: /lattice apply previews, changes only listed settings with valid 
 	MOCK.RunTimers()
 	check(db.layouts.raid.width == 90 and db.general.hoverCastSelf == true and db.appearance.texture == "smooth", "not applied after combat")
 	-- back to the defaults for the tests after this one
-	db.layouts.raid.width, db.general.rangeAlpha, db.appearance.texture = 86, 0.35, "lattice"
+	db.layouts.raid.width, db.general.rangeAlpha, db.appearance.texture = 86, 0.35, "khalia"
 	db.appearance.backgroundColor = ns.Util.CopyTable(ns.Defaults.appearance.backgroundColor)
 	ns:ApplySettings("all")
 	MOCK.RunTimers()
@@ -1531,25 +1536,25 @@ step("5-second rule: who it shows for, settings, chat and search", function()
 	MOCK.RunTimers()
 	check(C.who == "healers" and C.seconds == false, "chat: back to defaults")
 	-- the typed command goes through lower case: keys still match
-	SlashCmdList.LATTICE("appearance.fiveSecond.who all")
+	SlashCmdList.KHALIARAIDFRAMES("appearance.fiveSecond.who all")
 	check(C.who == "all", "typed (lower-cased) setting key didn't match")
-	SlashCmdList.LATTICE("5sr off")
-	check(C.enabled == false, "/lattice 5sr off")
-	SlashCmdList.LATTICE("5sr")
-	check(C.enabled == true, "/lattice 5sr flips it")
-	SlashCmdList.LATTICE("5sr healers")
-	check(C.enabled and C.who == "healers", "/lattice 5sr healers")
+	SlashCmdList.KHALIARAIDFRAMES("5sr off")
+	check(C.enabled == false, "/khalia 5sr off")
+	SlashCmdList.KHALIARAIDFRAMES("5sr")
+	check(C.enabled == true, "/khalia 5sr flips it")
+	SlashCmdList.KHALIARAIDFRAMES("5sr healers")
+	check(C.enabled and C.who == "healers", "/khalia 5sr healers")
 	MOCK.log = {}
-	SlashCmdList.LATTICE("5sr sometimes")
+	SlashCmdList.KHALIARAIDFRAMES("5sr sometimes")
 	check(C.who == "healers" and table.concat(MOCK.log, " "):find("Example", 1, true), "a wrong word: no example given")
 	MOCK.log = {}
 	ns.app:HandleSlash("help")
 	check(table.concat(MOCK.log, " "):find("5sr", 1, true), "help doesn't list 5sr")
 	ns.app:HandleSlash("ai")
-	local ai = LatticeAiHelpWindow.box:GetText()
+	local ai = KhaliaAiHelpWindow.box:GetText()
 	check(ai:find("- appearance.fiveSecond.who: Show it for. Choice: me = Only me; healers = Me and healers; all = Everyone who uses mana", 1, true)
 		and ai:find("- appearance.fiveSecond.countColor:", 1, true), "AI help lacks the 5-second rule settings")
-	LatticeAiHelpWindow:Hide()
+	KhaliaAiHelpWindow:Hide()
 
 	-- the settings window: found by its names
 	local O = ns.Options
@@ -1572,12 +1577,12 @@ step("Unlock frames in a raid shows the raid box, even after a party preview", f
 	MOCK.Fire("GROUP_ROSTER_UPDATE")
 	ns.Mover:SetUnlocked(true, true)
 	check(ns.TestMode.size > 5, "unlock in a raid previews a party")
-	check(LatticeAnchor_raid.overlay:IsShown() and not LatticeAnchor_party.overlay:IsShown(), "raid box hidden in a raid")
+	check(KhaliaAnchor_raid.overlay:IsShown() and not KhaliaAnchor_party.overlay:IsShown(), "raid box hidden in a raid")
 	ns.Mover:SetUnlocked(false, true)
 	MOCK.SetGroup(5, false)
 	MOCK.Fire("GROUP_ROSTER_UPDATE")
 	ns.Mover:SetUnlocked(true, true)
-	check(ns.TestMode.size == 5 and LatticeAnchor_party.overlay:IsShown(), "party box hidden in a party")
+	check(ns.TestMode.size == 5 and KhaliaAnchor_party.overlay:IsShown(), "party box hidden in a party")
 	ns.Mover:SetUnlocked(false, true)
 end)
 
@@ -1628,7 +1633,7 @@ step("5Sr bar: defaults, built at login, label, never takes the mouse, no number
 		"defaults: on, only in combat, 120 x 10, mp5 text")
 	for _, k in ipairs(FW.GONE) do check(W[k] == nil, "old ring setting kept: " .. k) end
 	local f = FW.frame
-	check(f and _G.LatticeFiveSecondBar == f, "the bar wasn't built")
+	check(f and _G.KhaliaFiveSecondBar == f, "the bar wasn't built")
 	check(FW.anchor:GetWidth() == 120 and FW.anchor:GetHeight() == 10, "size")
 	-- one "5Sr", beside the bar: the move box adds none of its own (it showed twice while moving)
 	check(f.label:GetText() == "5Sr" and (FW.anchor.label:GetText() or "") == "" and not FW.anchor.label:IsShown(), "label: " .. tostring(f.label:GetText()))
@@ -1748,9 +1753,9 @@ step("5Sr bar: only in combat (shows when a fight starts, fades out after; full 
 	Fight(false)
 	Settle()
 	-- moving always shows it, out of combat too
-	SlashCmdList.LATTICE("5sr move")
+	SlashCmdList.KHALIARAIDFRAMES("5sr move")
 	check(FW.state == "bright" and f:IsShown(), "moving out of combat: hidden")
-	SlashCmdList.LATTICE("5sr lock")
+	SlashCmdList.KHALIARAIDFRAMES("5sr lock")
 	Settle()
 	check(FW.state == nil and not f:IsShown(), "locked out of combat: still shown")
 	-- off: nothing, even in combat
@@ -1863,7 +1868,7 @@ step("5Sr bar: move and lock (on its own, with the frames, combat locks it)", fu
 	local FW, M = ns.FiveSecondWidget, ns.Mover
 	local f, a = FW.frame, FW.anchor
 	MOCK.log = {}
-	SlashCmdList.LATTICE("5sr move")
+	SlashCmdList.KHALIARAIDFRAMES("5sr move")
 	check(M:IsSolo("fiveSecond") and not M:IsUnlocked(), "5sr move didn't move only the bar")
 	check(a.overlay:IsShown() and FW.state == "bright" and f:IsShown(), "moving: no box or no sample")
 	check(table.concat(MOCK.log, " "):find("5sr lock", 1, true), "no hint how to lock")
@@ -1871,7 +1876,7 @@ step("5Sr bar: move and lock (on its own, with the frames, combat locks it)", fu
 	check(a.moving, "drag didn't start")
 	a.overlay:GetScript("OnDragStop")(a.overlay)
 	check(ns.db.positions.fiveSecond.y == 0, "position not saved")
-	SlashCmdList.LATTICE("5sr lock")
+	SlashCmdList.KHALIARAIDFRAMES("5sr lock")
 	check(not M:IsSolo("fiveSecond") and not a.overlay:IsShown() and not f:IsMouseEnabled(), "5sr lock")
 	M:SetUnlocked(true, true)
 	check(a.overlay:IsShown() and FW.state == "bright", "unlock frames: the bar has no box")
@@ -1895,16 +1900,16 @@ end)
 
 step("5Sr bar: chat, help, settings button and search", function()
 	local W = ns.db.appearance.fiveSecond.widget
-	SlashCmdList.LATTICE("5sr widget off")
-	check(W.enabled == false, "/lattice 5sr widget off")
-	SlashCmdList.LATTICE("5sr widget on")
-	check(W.enabled == true, "/lattice 5sr widget on")
-	SlashCmdList.LATTICE("5sr widget")
-	check(W.enabled == false, "/lattice 5sr widget flips it")
-	SlashCmdList.LATTICE("5sr bar on")
-	check(W.enabled == true, "/lattice 5sr bar on")
+	SlashCmdList.KHALIARAIDFRAMES("5sr widget off")
+	check(W.enabled == false, "/khalia 5sr widget off")
+	SlashCmdList.KHALIARAIDFRAMES("5sr widget on")
+	check(W.enabled == true, "/khalia 5sr widget on")
+	SlashCmdList.KHALIARAIDFRAMES("5sr widget")
+	check(W.enabled == false, "/khalia 5sr widget flips it")
+	SlashCmdList.KHALIARAIDFRAMES("5sr bar on")
+	check(W.enabled == true, "/khalia 5sr bar on")
 	MOCK.log = {}
-	SlashCmdList.LATTICE("5sr widget maybe")
+	SlashCmdList.KHALIARAIDFRAMES("5sr widget maybe")
 	check(W.enabled == true and table.concat(MOCK.log, " "):find("Example", 1, true), "a wrong word: no example")
 	check(ns.db.appearance.fiveSecond.enabled == true, "bar commands changed the frames' line")
 	ns.app:HandleSlash("appearance.fiveSecond.widget.width 160")
@@ -2087,9 +2092,136 @@ step("click-cast bindings: Remove asks first", function()
 	ns.app:Close()
 end)
 
+------------------------------------------------------------------------
+-- The rename (Lattice -> Khalia Raid Frames, 0.12.0): settings come over, the other Lattice addon is left alone
+------------------------------------------------------------------------
+local function oldSettings()
+	return { schema = 6, profiles = { Default = { layouts = { raid = { width = 91 } }, appearance = { texture = "lattice" } } },
+		chars = { ["Old-Realm"] = { profile = "Default" } }, tankOverrides = {} }
+end
+
+-- runs fn with C_AddOns and the globals of the rename swapped in, and puts everything back
+local function withAddons(loaded, fn)
+	local saveA, saveDB = C_AddOns, KhaliaRaidFramesDB
+	local off = {}
+	C_AddOns = {
+		GetAddOnMetadata = function(name, k) if k == "Author" then return loaded[name] end return saveA.GetAddOnMetadata(name, k) end,
+		IsAddOnLoaded = function(name) return loaded[name] ~= nil end,
+		DoesAddOnExist = function(name) return loaded[name] ~= nil end,
+		DisableAddOn = function(name) off[#off + 1] = name end,
+	}
+	local ok, err = pcall(fn, off)
+	C_AddOns, KhaliaRaidFramesDB = saveA, saveDB
+	LatticeDB, KhaliaRaidFrames_LatticeHandover = nil, nil
+	if not ok then error(err, 0) end
+end
+
+-- the stand-in shipped in the old folder: its file runs, the game reads the old settings file, ADDON_LOADED fires
+local function runStandIn(saved)
+	local frames = {}
+	local env = setmetatable({ CreateFrame = function()
+		local f = { RegisterEvent = function() end, UnregisterEvent = function() end }
+		function f:SetScript(_, fn) self.fn = fn end
+		frames[#frames + 1] = f
+		return f
+	end }, { __index = _G, __newindex = function(_, k, v) _G[k] = v end })
+	local chunk = assert(loadfile(ROOT .. "/Compat/LatticePartyRaidFrames/Handover.lua"))
+	setfenv(chunk, env)
+	chunk("LatticePartyRaidFrames", {})
+	for k, v in pairs(saved) do _G[k] = v end -- the saved variables file
+	frames[1].fn(frames[1], "ADDON_LOADED", "SomethingElse")
+	frames[1].fn(frames[1], "ADDON_LOADED", "LatticePartyRaidFrames")
+end
+
+step("rename: the stand-in in the old folder hands the Lattice settings over and lets go of LatticeDB", function()
+	withAddons({ LatticePartyRaidFrames = "quikmn" }, function(off)
+		local old = oldSettings()
+		runStandIn({ LatticeDB = old })
+		check(rawget(_G, "LatticeDB") == nil, "LatticeDB was left set")
+		check(KhaliaRaidFrames_LatticeHandover.settings == old, "the settings weren't handed over")
+		KhaliaRaidFramesDB = nil
+		check(ns.Handover:Run() == "moved", "the settings weren't adopted")
+		check(KhaliaRaidFramesDB == old, "KhaliaRaidFramesDB isn't the old settings")
+		check(KhaliaRaidFrames_LatticeHandover.settings == nil and KhaliaRaidFrames_LatticeHandover.done == true, "the stand-in still holds them")
+		check(#off == 1 and off[1] == "LatticePartyRaidFrames", "the stand-in wasn't turned off")
+		-- the settings upgrade renames the bar texture
+		ns.Database:Migrate(old)
+		check(old.schema == ns.Database.SCHEMA and old.profiles.Default.appearance.texture == "khalia", "texture not renamed")
+		check(old.profiles.Default.layouts.raid.width == 91, "a setting was lost")
+	end)
+end)
+
+step("rename: with the other Lattice addon loaded first, its LatticeDB is put back untouched", function()
+	withAddons({ LatticePartyRaidFrames = "quikmn", Lattice = "DrVeoj" }, function(off)
+		local theirs, old = { skin = "glass" }, oldSettings()
+		LatticeDB = theirs
+		runStandIn({ LatticeDB = old })
+		check(LatticeDB == theirs, "the other addon's LatticeDB was replaced")
+		KhaliaRaidFramesDB = nil
+		check(ns.Handover:Run() == "moved" and KhaliaRaidFramesDB == old, "the settings weren't adopted")
+		check(#off == 1 and off[1] == "LatticePartyRaidFrames", "turned off: " .. table.concat(off, ","))
+	end)
+	-- the old file holds nothing of ours (already moved, or the other addon's table was saved into it): nothing taken
+	withAddons({ LatticePartyRaidFrames = "quikmn", Lattice = "DrVeoj" }, function()
+		local theirs = { skin = "glass" }
+		LatticeDB = theirs
+		runStandIn({ LatticeDB = { skin = "stale" }, KhaliaRaidFrames_LatticeHandover = { done = true } })
+		check(LatticeDB == theirs and KhaliaRaidFrames_LatticeHandover.settings == nil, "took a table that isn't ours")
+	end)
+end)
+
+step("rename: settings already in the new folder win; the other Lattice alone is never read or turned off", function()
+	withAddons({ LatticePartyRaidFrames = "quikmn" }, function(off)
+		local mine = oldSettings()
+		runStandIn({ LatticeDB = oldSettings() })
+		KhaliaRaidFramesDB = mine
+		check(ns.Handover:Run() == nil and KhaliaRaidFramesDB == mine, "saved settings were replaced")
+		check(#off == 1, "the stand-in stays on though there is nothing to move")
+	end)
+	withAddons({ Lattice = "DrVeoj" }, function(off)
+		LatticeDB = oldSettings() -- even if it looked like ours
+		KhaliaRaidFramesDB = nil
+		check(ns.Handover:Run() == nil and KhaliaRaidFramesDB == nil, "read the other addon's settings")
+		check(#off == 0, "turned the other addon off")
+	end)
+end)
+
+step("rename: the whole old addon still installed: settings copied, it is turned off, this one waits for /reload", function()
+	withAddons({ LatticePartyRaidFrames = "quikmn" }, function(off)
+		local old = oldSettings()
+		LatticeDB = old
+		KhaliaRaidFramesDB = nil
+		check(ns.Handover:Run() == "idle", "expected to stand down")
+		check(KhaliaRaidFramesDB ~= old and KhaliaRaidFramesDB.profiles.Default.layouts.raid.width == 91, "no copy of the settings")
+		check(#off == 1 and off[1] == "LatticePartyRaidFrames", "the old addon wasn't turned off")
+	end)
+end)
+
+step("rename: /lattice and /lat are left to the other Lattice addon when it is installed", function()
+	local keep = _G.KhaliaRaidFrames
+	withAddons({ Lattice = "DrVeoj" }, function()
+		local other = {}
+		local chunk = assert(loadfile(ROOT .. "/Core/Init.lua"))
+		setfenv(chunk, addonEnv)
+		chunk(ADDON, other)
+		check(other.SLASH == "/khalia" and #other.SLASHES == 2 and other.SLASHES[2] == "/krf", "words: " .. table.concat(other.SLASHES, " "))
+	end)
+	_G.KhaliaRaidFrames = keep
+	check(#ns.SLASHES == 4, "without it: " .. table.concat(ns.SLASHES, " "))
+end)
+
+step("profile strings from before the rename still import", function()
+	local str = ns.Profiles:Export()
+	if str then
+		local profile, payload = ns.Profiles:Decode(str)
+		check(type(profile) == "table" and payload.addon == "Lattice", "the string's tag changed: older versions couldn't read it")
+	end
+	check(ns.Buttons.TEXTURES.lattice == ns.Buttons.TEXTURES.khalia, "the old texture name isn't known")
+end)
+
 step("logout strips defaults", function()
 	MOCK.Fire("PLAYER_LOGOUT")
-	local p = LatticeDB.profiles.Default
+	local p = KhaliaRaidFramesDB.profiles.Default
 	check(p.general == nil or next(p.general) == nil, "defaults not stripped from general")
 end)
 

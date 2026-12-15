@@ -2,8 +2,8 @@ local ADDON, ns = ...
 local W, O = ns.Widgets, ns.Options
 local Bind = O.Bind
 
--- The picture at the top of this page (Media\LatticeBanner.tga, 4:1: a band of adventurers lit by the healer's staff).
-local BANNER = "LatticeBanner"
+-- The picture at the top of this page (Media\KhaliaBanner.tga, 4:1: a band of adventurers lit by the healer's staff).
+local BANNER = "KhaliaBanner"
 
 O:RegisterPage("general", "General", nil, function(s)
 	W.Header(s, "General", "The basics. Everything here is saved in the active profile.")
@@ -11,8 +11,8 @@ O:RegisterPage("general", "General", nil, function(s)
 
 	local function off() return not ns.db.general.enabled end
 	W.Toggle(s, Bind("general.enabled", "layout", {
-		label = "Show Lattice frames", keywords = { "enable", "disable", "on", "off" },
-		desc = "Turn off to hide all Lattice party and raid frames.",
+		label = "Show Khalia frames", keywords = { "enable", "disable", "on", "off" },
+		desc = "Turn off to hide all Khalia party and raid frames.",
 	}))
 	W.Toggle(s, {
 		label = "Hide Blizzard's party and raid frames", key = "general.hideBlizzard", keywords = { "default frames", "compact", "blizzard" },
@@ -52,7 +52,7 @@ O:RegisterPage("general", "General", nil, function(s)
 		disabled = noFade,
 	}))
 
-	W.Header(s, "Tanks", "Most groups here have no roles set, so Lattice guesses the tank.")
+	W.Header(s, "Tanks", "Most groups here have no roles set, so Khalia guesses the tank.")
 	W.Toggle(s, {
 		label = "Guess the tank when no roles are set", key = "general.guessTank",
 		desc = "Uses the raid's main tank mark, Defensive Stance, Bear Form and Righteous Fury. In a group of five it picks one player, or the only Warrior.",
@@ -72,7 +72,7 @@ O:RegisterPage("general", "General", nil, function(s)
 		label = "Tank frames in a party too",
 		disabled = noTankFrames,
 	}))
-	W.Note(s, "Wrong guess? |cffffffffCtrl+Alt+Right-click|r the player's frame, or type |cffffffff/lattice tank <name>|r, |cffffffff/lattice notank <name>|r or |cffffffff/lattice autotank <name>|r. |cffffffff/lattice tanks|r shows who counts as tank.")
+	W.Note(s, "Wrong guess? |cffffffffCtrl+Alt+Right-click|r the player's frame, or type |cffffffff/khalia tank <name>|r, |cffffffff/khalia notank <name>|r or |cffffffff/khalia autotank <name>|r. |cffffffff/khalia tanks|r shows who counts as tank.")
 
 	W.Header(s, "Fun", nil, { "life tap", "warlock", "sound", "groan" })
 	local lt = Bind("general.lifeTapSound", "appearance", {
@@ -84,7 +84,7 @@ O:RegisterPage("general", "General", nil, function(s)
 	W.Toggle(s, lt)
 	local own = Bind("general.lifeTapCustom", "appearance", {
 		label = "Use my own sound",
-		desc = "Put lifetap.ogg or lifetap.mp3 in your game's Interface\\Lattice folder and restart the game once.",
+		desc = "Put lifetap.ogg or lifetap.mp3 in your game's Interface\\Khalia folder and restart the game once.",
 	})
 	local setOwn = own.set
 	own.set = function(v) setOwn(v); if ns.db.general.lifeTapSound then ns.LifeTap:Play() end end
@@ -104,7 +104,7 @@ O:RegisterPage("general", "General", nil, function(s)
 	})
 
 	W.Header(s, "Troubleshooting", nil, { "status", "probe", "error", "bug" })
-	W.Note(s, "|cffffffff/lattice status|r explains why frames or auras are or aren't showing. |cffffffff/lattice probe|r lists which values the game is hiding from addons right now; handy inside a dungeon or in combat.")
+	W.Note(s, "|cffffffff/khalia status|r explains why frames or auras are or aren't showing. |cffffffff/khalia probe|r lists which values the game is hiding from addons right now; handy inside a dungeon or in combat.")
 	W.Toggle(s, {
 		label = "Debug messages in chat", keywords = { "logging", "verbose", "troubleshoot" },
 		get = function() return ns.db.debug end,

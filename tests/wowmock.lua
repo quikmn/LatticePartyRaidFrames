@@ -1,4 +1,4 @@
--- Minimal World of Warcraft API mock for offline testing of Lattice.
+-- Minimal World of Warcraft API mock for offline testing of Khalia.
 -- Goal: load every file in TOC order, run login/roster/combat flows, and
 -- catch the classic Forever bug: doing math / comparisons on secret values.
 --
@@ -218,7 +218,7 @@ local secureTemplates = { SecureUnitButtonTemplate = true, SecureGroupHeaderTemp
 	SecureHandlerBaseTemplate = true, SecureHandlerAttributeTemplate = true, SecureActionButtonTemplate = true,
 	SecureGroupPetHeaderTemplate = true }
 
-secureTemplates.LatticeUnitButtonTemplate = true
+secureTemplates.KhaliaUnitButtonTemplate = true
 
 -- Simplified SecureGroupHeader_Update: enough to create children and assign units.
 local function HeaderUnits(h)

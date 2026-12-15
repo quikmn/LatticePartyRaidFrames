@@ -1,5 +1,10 @@
-# Lattice Party & Raid Frames
+# Khalia Raid Frames
 
+## Unreleased
+- Lattice has a new name: **Khalia Raid Frames**. Same addon, same frames, and your settings, profiles and click-casting come along when you update.
+- `/khalia` (or `/krf`) opens the settings. `/lattice` and `/lat` keep working for old macros, unless another addon of yours uses those words.
+- After updating you'll see two entries in your addon list for a moment: the small "settings from Lattice" one carries your settings over the first time you log in, then turns itself off.
+- Your own Life Tap sound now goes in `Interface\Khalia`; a file already in `Interface\Lattice` still plays.
 
 ## v0.11.11 (2026-12-12)
 - Frames sit almost edge to edge by default: 1 pixel between players and between groups (was 2 and 8). Change it on the Layout page.

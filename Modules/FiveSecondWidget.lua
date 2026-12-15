@@ -1,4 +1,4 @@
--- Lattice: the 5Sr bar. A thin bar you can place anywhere, for your own 5-second rule.
+-- Khalia: the 5Sr bar. A thin bar you can place anywhere, for your own 5-second rule.
 --
 --   filling  after you spend mana the bar counts up, left to right, over the 5 seconds (no Spirit regen), muted blue
 --   bright   the 5 seconds are over and mana is coming back: full and bright, a soft slow glow, "mp5: N" beside it
@@ -71,7 +71,7 @@ function FW:Build()
 	anchor.label:Hide()
 	self.anchor = anchor
 
-	local f = CreateFrame("Frame", "LatticeFiveSecondBar", anchor)
+	local f = CreateFrame("Frame", "KhaliaFiveSecondBar", anchor)
 	f:SetAllPoints(anchor)
 	f:EnableMouse(false)
 	f:Hide()
@@ -96,7 +96,7 @@ function FW:Build()
 	Fade(f.glow.breathe, 1, 0.45, 1.8):SetSmoothing("IN_OUT")
 	f.glow:Hide()
 
-	-- the track: dark, with a 1 px border (Lattice's look)
+	-- the track: dark, with a 1 px border (Khalia's look)
 	f.track = U.Solid(f, "BORDER", 0.05, 0.06, 0.08, 0.9)
 	f.track:SetAllPoints()
 	U.Border(f, 1, T.border[1], T.border[2], T.border[3], 1)
@@ -104,7 +104,7 @@ function FW:Build()
 	f.bar = CreateFrame("StatusBar", nil, f)
 	f.bar:SetPoint("TOPLEFT", 1, -1)
 	f.bar:SetPoint("BOTTOMRIGHT", -1, 1)
-	f.bar:SetStatusBarTexture("Interface\\AddOns\\LatticePartyRaidFrames\\Media\\Bar")
+	f.bar:SetStatusBarTexture("Interface\\AddOns\\KhaliaRaidFrames\\Media\\Bar")
 	f.bar:SetMinMaxValues(0, DURATION)
 	f.bar:SetValue(0)
 
@@ -289,7 +289,7 @@ function FW:Show(state, arg)
 end
 
 ------------------------------------------------------------------------
--- Commands (/lattice 5sr widget|move|lock) and events
+-- Commands (/khalia 5sr widget|move|lock) and events
 ------------------------------------------------------------------------
 function FW:SetEnabled(on)
 	Settings().enabled = on and true or false

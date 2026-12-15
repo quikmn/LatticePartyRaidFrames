@@ -1,5 +1,5 @@
--- Lattice options: the settings window is an EverlookUI app window (Libs\EverlookUI), the same as every EverlookDB
--- addon's: a title bar that drags it, a sidebar with line icons (the page shown in Lattice blue), the pages as rounded
+-- Khalia options: the settings window is an EverlookUI app window (Libs\EverlookUI), the same as every EverlookDB
+-- addon's: a title bar that drags it, a sidebar with line icons (the page shown in Khalia blue), the pages as rounded
 -- cards, the settings search in the sidebar, AI help and Report a bug, Undo, a profile picker in the footer. It is
 -- drawn inside the /edb home as tabs too. Nothing in it is secure or taints: plain frames, Escape through the
 -- library's key handler (never UISpecialFrames), no combat log.
@@ -11,7 +11,7 @@ local EUI = LibStub("EverlookUI-1")
 local Options = {}
 ns.Options = Options
 
-ns.FEEDBACK_URL = "https://everlookdb.com/lattice.html#feedback"
+ns.FEEDBACK_URL = "https://everlookdb.com/khalia.html#feedback"
 
 -- The line icon of each page in the sidebar.
 local ICONS = {
@@ -20,17 +20,17 @@ local ICONS = {
 }
 
 local app = EUI:NewApp({
-	name = "Lattice", addon = ADDON, slash = "/lattice", aliases = { "/lat" },
+	name = "Khalia Raid Frames", frameName = "Khalia", addon = ADDON, slash = ns.SLASH, aliases = ns.SLASH_ALIASES,
 	tagline = "Party and raid frames. Ctrl+Alt+Right-click a frame: tank choice and aura picker.",
-	aiAbout = "Lattice draws party and raid frames for WoW Forever: health, power, auras and dispel highlights, click-casting "
-		.. "and hover-casting, tank frames and profiles. Its settings window opens with /lattice; every setting below can also be "
+	aiAbout = "Khalia Raid Frames draws party and raid frames for WoW Forever: health, power, auras and dispel highlights, click-casting "
+		.. "and hover-casting, tank frames and profiles. Its settings window opens with /khalia; every setting below can also be "
 		.. "changed with a chat command.",
-	siteURL = "https://everlookdb.com/lattice.html", feedbackURL = ns.FEEDBACK_URL,
+	siteURL = "https://everlookdb.com/khalia.html", feedbackURL = ns.FEEDBACK_URL,
 	accent = ns.ACCENT, settingsPanel = false,
 	searchTop = true, -- the settings search in the title bar, top centre
 	-- narrow: the pages are built for this width, the sidebar is as wide as its longest name
 	width = 660, height = 540,
-	position = function() return LatticeDB end,
+	position = function() return KhaliaRaidFramesDB end,
 	buttons = {
 		{ label = "Preview frames", icon = "eye", desc = "Made-up frames, so you can try settings while solo.",
 			text = function() return ns.TestMode:IsActive() and "Stop preview" or "Preview frames" end,

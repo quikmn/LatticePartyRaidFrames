@@ -31,7 +31,7 @@ O:RegisterPage("appearance", "Appearance", nil, function(s)
 	}))
 	W.Dropdown(s, Bind("appearance.texture", "appearance", {
 		label = "Bar texture", keywords = { "statusbar", "style", "look" },
-		items = { { value = "lattice", text = "Lattice (soft shade)" }, { value = "flat", text = "Flat" }, { value = "smooth", text = "Smooth" }, { value = "raid", text = "Blizzard raid" } },
+		items = { { value = "khalia", text = "Khalia (soft shade)" }, { value = "flat", text = "Flat" }, { value = "smooth", text = "Smooth" }, { value = "raid", text = "Blizzard raid" } },
 	}))
 	W.Toggle(s, Bind("appearance.healPrediction", "appearance", { label = "Show incoming heals", desc = "A light green bar past the health: heals being cast on that player." }))
 	W.Toggle(s, Bind("appearance.absorbs", "appearance", { label = "Show shields and heal absorbs", desc = "Power Word: Shield and the like in white; effects that soak up healing in dark red." }))

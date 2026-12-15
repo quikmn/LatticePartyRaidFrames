@@ -1,5 +1,5 @@
--- Lattice options: the widgets are EverlookUI's (Libs\EverlookUI), the family's rounded cards, switches, sliders,
--- dropdowns and buttons. This file only fits them to how Lattice's pages call them:
+-- Khalia options: the widgets are EverlookUI's (Libs\EverlookUI), the family's rounded cards, switches, sliders,
+-- dropdowns and buttons. This file only fits them to how Khalia's pages call them:
 --   opt.key       the setting's key for chat and AI help (Options.Bind sets it); the search knows it too
 --   f.setting     { type, opt } on every bound control: AI help reads the settings from the controls (Options/AIHelp.lua)
 --   W.Header(stack, text, sub, keywords)   a heading the settings search finds by its keywords

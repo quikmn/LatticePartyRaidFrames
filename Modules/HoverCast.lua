@@ -1,7 +1,7 @@
--- Lattice: keyboard hover-casting.
+-- Khalia: keyboard hover-casting.
 --
 -- Bind a key (with modifiers) to a spell. Pressing it casts on whatever friendly
--- unit is under the mouse: a Lattice frame, a Blizzard frame or the character
+-- unit is under the mouse: a Khalia frame, a Blizzard frame or the character
 -- in the world. The player picks, per key, who it is for (a friend, an enemy or
 -- either) and what happens with nobody under the mouse: nothing, your target,
 -- and/or yourself (yourself only when they ask for it).
@@ -18,13 +18,13 @@ local _, ns = ...
 local HC = {}
 ns.HoverCast = HC
 
-local owner = CreateFrame("Frame", "LatticeHoverCastOwner", UIParent)
+local owner = CreateFrame("Frame", "KhaliaHoverCastOwner", UIParent)
 HC.buttons = {}
 
 local function Button(i)
 	local b = HC.buttons[i]
 	if not b then
-		b = CreateFrame("Button", "LatticeHoverCast" .. i, UIParent, "SecureActionButtonTemplate")
+		b = CreateFrame("Button", "KhaliaHoverCast" .. i, UIParent, "SecureActionButtonTemplate")
 		b:RegisterForClicks("AnyDown", "AnyUp")
 		b:SetSize(1, 1)
 		b:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -100, 100) -- off screen, never clickable by mouse

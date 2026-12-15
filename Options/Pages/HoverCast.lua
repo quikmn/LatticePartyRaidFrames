@@ -43,7 +43,7 @@ local function KeyCapture(onKey)
 end
 
 O:RegisterPage("hovercast", "Hover-casting", nil, function(s)
-	W.Header(s, "Hover-casting", "Press a key to cast on whoever your mouse is over: a Lattice frame, another unit frame, or the player in the world. Saved per character.")
+	W.Header(s, "Hover-casting", "Press a key to cast on whoever your mouse is over: a Khalia frame, another unit frame, or the player in the world. Saved per character.")
 	W.Note(s, "For each key you choose who the spell is for (a friend, an enemy or either) and what happens when nobody fitting is under the mouse: use your target, use yourself, or do nothing. The key no longer does what it did before while it's bound here, so pick keys you don't need for anything else.")
 	if InCombatLockdown() then
 		W.Note(s, "|cffffcc66You're in combat. Changes apply when combat ends.|r")

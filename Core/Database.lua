@@ -1,6 +1,6 @@
--- Lattice: saved variables layout.
+-- Khalia: saved variables layout.
 --
--- LatticeDB = {
+-- KhaliaRaidFramesDB = {
 --   schema   = 1,
 --   profiles = { [name] = <profile, stored without default values> },
 --   chars    = { ["Name-Realm"] = { profile = "Default", specProfiles = { [specIndex] = name },
@@ -16,7 +16,7 @@ local U = ns.Util
 local DB = {}
 ns.Database = DB
 
-local SCHEMA = 6
+local SCHEMA = 7
 DB.DEFAULT_PROFILE = "Default"
 DB.SCHEMA = SCHEMA
 
@@ -62,6 +62,13 @@ local MIGRATIONS = {
 			if a and type(a.powerHeight) == "number" and a.powerHeight > 0 and a.powerHeight <= 3 then a.powerHeight = nil end
 		end
 	end,
+	[7] = function(sv)
+		-- 0.12.0 (Lattice became Khalia Raid Frames): the bar texture "lattice" is called "khalia"
+		for _, p in pairs(sv.profiles or {}) do
+			local a = type(p) == "table" and type(p.appearance) == "table" and p.appearance
+			if a and a.texture == "lattice" then a.texture = "khalia" end
+		end
+	end,
 }
 DB.MIGRATIONS = MIGRATIONS
 
@@ -99,7 +106,7 @@ function DB:CharKey(sv)
 end
 
 -- A character saved as "Name-" (the realm left out while the game said nothing) is this character when no other
--- "Name-..." is saved; else it is left as it is and /lattice status says so. Returns the old key left, or nil.
+-- "Name-..." is saved; else it is left as it is and /khalia status says so. Returns the old key left, or nil.
 function DB:AdoptNameless(sv, key, name)
 	local old = name .. "-"
 	if key == old or type(sv.chars[old]) ~= "table" then return nil end
@@ -112,8 +119,8 @@ function DB:AdoptNameless(sv, key, name)
 end
 
 function DB:Initialize()
-	LatticeDB = LatticeDB or {}
-	local sv = LatticeDB
+	KhaliaRaidFramesDB = KhaliaRaidFramesDB or {}
+	local sv = KhaliaRaidFramesDB
 	local fresh = sv.schema == nil and sv.profiles == nil
 	sv.profiles = sv.profiles or {}
 	sv.chars = sv.chars or {}

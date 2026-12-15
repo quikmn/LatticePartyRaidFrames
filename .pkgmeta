@@ -1,4 +1,8 @@
-package-as: LatticePartyRaidFrames
+package-as: KhaliaRaidFrames
+
+# the stand-in for the old folder name: carries settings saved as Lattice over to Khalia Raid Frames
+move-folders:
+  KhaliaRaidFrames/Compat/LatticePartyRaidFrames: LatticePartyRaidFrames
 
 ignore:
   - screenshots

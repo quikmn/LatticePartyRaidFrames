@@ -1,4 +1,4 @@
--- Lattice: aura indicators via Blizzard's CustomAuraContainer (Forever 1.60.1).
+-- Khalia: aura indicators via Blizzard's CustomAuraContainer (Forever 1.60.1).
 --
 -- In combat, addon code may not read aura data at all. Blizzard's AuraContainer
 -- lets us *declare* what to show (filter strings + candidate filters) and gives
@@ -567,7 +567,7 @@ end
 
 -- Plain-text export: one "show <id> <name>" / "hide <id> <name>" per line.
 function A:ExportLists()
-	local lines = { "# Lattice aura filters: show = always show, hide = never show" }
+	local lines = { "# Khalia aura filters: show = always show, hide = never show" }
 	for _, mode in ipairs({ "show", "hide" }) do
 		for _, e in ipairs(self:ListEntries(mode)) do
 			lines[#lines + 1] = string.format("%s %d %s", mode, e.id, e.name)

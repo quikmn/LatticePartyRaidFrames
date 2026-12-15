@@ -1,4 +1,4 @@
-"""Run Lattice's offline tests in Lua 5.1 (same version as WoW) via lupa.
+"""Run Khalia's offline tests in Lua 5.1 (same version as WoW) via lupa.
 
 Usage: python -P tests/run.py
 """

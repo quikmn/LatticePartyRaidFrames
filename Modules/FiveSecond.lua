@@ -1,4 +1,4 @@
--- Lattice: the "5-second rule". Spirit stops restoring mana for 5 seconds after a player spends mana.
+-- Khalia: the "5-second rule". Spirit stops restoring mana for 5 seconds after a player spends mana.
 --
 -- A thin strip above the mana bar drains over those 5 seconds, then glows (pulsing) while mana comes back, until it
 -- is full. Spending is seen from UNIT_SPELLCAST_SUCCEEDED plus the spell's mana cost from the client's own spell

@@ -1,16 +1,37 @@
--- Lattice (folder LatticePartyRaidFrames): core namespace, event dispatch, callbacks and combat-safe queue.
+-- Khalia Raid Frames (folder KhaliaRaidFrames; "Lattice" until 0.11.11): core namespace, event dispatch, callbacks and combat-safe queue.
 local ADDON, ns = ...
 
 ns.name = ADDON
-ns.title = "Lattice"
+ns.title = "Khalia Raid Frames"
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 
-_G.Lattice = ns -- handy for /dump and snippets; nothing secure hangs off this
+_G.KhaliaRaidFrames = ns -- handy for /dump and snippets; nothing secure hangs off this
+
+-- Chat commands. The addon was called Lattice until 0.11.11, and /lattice and /lat still work for old macros, but only
+-- when the other addon called Lattice (folder "Lattice") isn't installed: with it, those words are its own.
+local function otherLatticeInstalled()
+	local A = C_AddOns
+	if not A then return false end
+	if A.DoesAddOnExist then return A.DoesAddOnExist("Lattice") and true or false end
+	if A.GetAddOnInfo then
+		local name, _, _, _, reason = A.GetAddOnInfo("Lattice")
+		return name ~= nil and reason ~= "MISSING"
+	end
+	return false
+end
+ns.SLASH = "/khalia"
+ns.SLASH_ALIASES = { "/krf" }
+if not otherLatticeInstalled() then
+	ns.SLASH_ALIASES[#ns.SLASH_ALIASES + 1] = "/lattice"
+	ns.SLASH_ALIASES[#ns.SLASH_ALIASES + 1] = "/lat"
+end
+ns.SLASHES = { ns.SLASH }
+for _, word in ipairs(ns.SLASH_ALIASES) do ns.SLASHES[#ns.SLASHES + 1] = word end
 
 ------------------------------------------------------------------------
 -- Printing
 ------------------------------------------------------------------------
-local PREFIX = "|cff5aa9ffLattice|r: "
+local PREFIX = "|cff5aa9ffKhalia Raid Frames|r: "
 
 function ns:Print(...)
 	local out = {}

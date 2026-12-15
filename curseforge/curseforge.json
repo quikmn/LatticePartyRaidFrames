@@ -1,9 +1,17 @@
 {
   "projectId": 1804904,
-  "name": "Lattice: Party & Raid Frames",
-  "slug": "lattice-party-raid-frames",
+  "name": "Khalia Raid Frames",
+  "slug": "khalia-raid-frames",
   "releaseType": "release",
   "relations": [],
   "screenshots": "screenshots",
-  "syncOnRelease": false
+  "syncOnRelease": false,
+  "categories": {
+    "primary": "Unit Frames",
+    "additional": []
+  },
+  "links": {
+    "Website": "https://everlookdb.com/khalia.html",
+    "Github": "https://github.com/quikmn/KhaliaRaidFrames"
+  }
 }

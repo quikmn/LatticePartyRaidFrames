@@ -1,6 +1,6 @@
--- Lattice: a groan when a warlock in your group (or you) casts Life Tap. Off by default; General > Fun.
+-- Khalia: a groan when a warlock in your group (or you) casts Life Tap. Off by default; General > Fun.
 -- The sound is a pained grunt from the game itself, or your own file: put lifetap.ogg (or .mp3) in
--- World of Warcraft\_forever_\Interface\Lattice\ and restart the game once so it finds it.
+-- World of Warcraft\_forever_\Interface\Khalia\ and restart the game once so it finds it.
 local _, ns = ...
 local LT = {}
 ns.LifeTap = LT
@@ -10,7 +10,9 @@ local S = ns.Secret
 LT.SPELLS = {}
 for _, id in ipairs({ 1454, 1455, 1456, 1477, 4090, 11687, 11688, 11689, 28830, 31818, 468029 }) do LT.SPELLS[id] = true end
 LT.GAME_SOUND = 540728 -- sound/character/human/male/humanmalewoundcrita.ogg
-LT.CUSTOM = { "Interface\\Lattice\\lifetap.ogg", "Interface\\Lattice\\lifetap.mp3" }
+-- Interface\Lattice is where the file went before 0.12.0: still found there
+LT.CUSTOM = { "Interface\\Khalia\\lifetap.ogg", "Interface\\Khalia\\lifetap.mp3",
+	"Interface\\Lattice\\lifetap.ogg", "Interface\\Lattice\\lifetap.mp3" }
 
 local function InGroup(unit)
 	if unit == "player" then return true end

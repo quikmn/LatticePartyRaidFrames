@@ -1,5 +1,5 @@
-"""Lattice banner: a small band of adventurers on a hilltop at night, the healer's raised staff lighting them all. Original art for the addon.
-    python party_art.py <out.tga> [preview.png]   (writes Media/LatticeBanner.tga: 1024x256 RGBA, uncompressed)
+"""Khalia banner: a small band of adventurers on a hilltop at night, the healer's raised staff lighting them all. Original art for the addon.
+    python party_art.py <out.tga> [preview.png]   (writes Media/KhaliaBanner.tga: 1024x256 RGBA, uncompressed)
 """
 # --- shared banner kit (the same night palette as the Camping banner) ---------------------------------------------
 import math, random, sys

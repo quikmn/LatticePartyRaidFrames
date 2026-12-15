@@ -1,4 +1,4 @@
--- Lattice: secure group headers (party, raid groups, combined raid) and layout switching.
+-- Khalia: secure group headers (party, raid groups, combined raid) and layout switching.
 --
 -- No restricted snippets are used. All unit buttons are pre-created out of
 -- combat (startingIndex trick) and decorated from Lua, so roster changes in
@@ -13,7 +13,7 @@ H.raidCombined = nil
 H.pets = nil
 H.activeLayout = nil -- "party" | "raid" | "raid40"
 
-local TEMPLATE = "LatticeUnitButtonTemplate"
+local TEMPLATE = "KhaliaUnitButtonTemplate"
 local HIDDEN = CreateFrame("Frame")
 HIDDEN:Hide()
 
@@ -55,7 +55,7 @@ local function Precreate(hdr, count)
 	hdr:SetAttribute("showParty", false)
 	hdr:SetAttribute("showRaid", false)
 	hdr:SetAttribute("_ignore", nil)
-	hdr:SetAttribute("latticeRev", -1)
+	hdr:SetAttribute("khaliaRev", -1)
 end
 
 function H:Create()
@@ -64,23 +64,23 @@ function H:Create()
 	partyAnchor.wanted = function() return not ns.Mover:RaidInUse() end
 	raidAnchor.wanted = function() return ns.Mover:RaidInUse() end
 
-	self.party = NewHeader("LatticePartyHeader", partyAnchor)
+	self.party = NewHeader("KhaliaPartyHeader", partyAnchor)
 	Precreate(self.party, 5)
 
 	for g = 1, 8 do
-		local hdr = NewHeader("LatticeRaidGroup" .. g, raidAnchor)
+		local hdr = NewHeader("KhaliaRaidGroup" .. g, raidAnchor)
 		Precreate(hdr, 5)
 		self.raidGroups[g] = hdr
 	end
 
-	self.raidCombined = NewHeader("LatticeRaidCombined", raidAnchor)
+	self.raidCombined = NewHeader("KhaliaRaidCombined", raidAnchor)
 	Precreate(self.raidCombined, 40)
 
 	-- Pets (hunter, warlock, ...) get their own movable block.
 	-- Guarded: if pets fail on this client, party and raid frames still work.
 	local ok, err = pcall(function()
 		local petAnchor = ns.Mover:GetAnchor("pets", "Pets")
-		local hdr = NewHeader("LatticePetHeader", petAnchor, "SecureGroupPetHeaderTemplate")
+		local hdr = NewHeader("KhaliaPetHeader", petAnchor, "SecureGroupPetHeaderTemplate")
 		Precreate(hdr, 20)
 		self.pets = hdr
 	end)
@@ -92,9 +92,9 @@ function H:Create()
 	-- Tanks, and what each tank is targeting beside it, in their own movable block. Guarded like pets.
 	ok, err = pcall(function()
 		local anchor = ns.Mover:GetAnchor("tanks", "Tanks")
-		self.tanks = NewHeader("LatticeTankHeader", anchor)
+		self.tanks = NewHeader("KhaliaTankHeader", anchor)
 		Precreate(self.tanks, 4)
-		self.tankTargets = NewHeader("LatticeTankTargetHeader", anchor)
+		self.tankTargets = NewHeader("KhaliaTankTargetHeader", anchor)
 		self.tankTargets:SetAttribute("unitsuffix", "target")
 		Precreate(self.tankTargets, 4)
 	end)
@@ -118,7 +118,7 @@ local function Children(hdr)
 			i = i + 1
 			local child = hdr:GetAttribute("child" .. i)
 			if not child then return nil end
-			if not child.latticeReady and not InCombatLockdown() then ns.Buttons:Setup(child) end
+			if not child.khaliaReady and not InCombatLockdown() then ns.Buttons:Setup(child) end
 			if child.visual then return child end
 		end
 	end
@@ -182,7 +182,7 @@ end
 
 local function ResizeChildren(hdr, L)
 	for child in Children(hdr) do
-		child.latticeLayout = L
+		child.khaliaLayout = L
 		child:SetSize(L.width, L.height)
 		ns.Buttons:ApplyLayout(child)
 	end
@@ -192,7 +192,7 @@ end
 local rev = 0
 local function Refresh(hdr)
 	rev = rev + 1
-	hdr:SetAttribute("latticeRev", rev)
+	hdr:SetAttribute("khaliaRev", rev)
 end
 
 local function SetHeaderVisible(hdr, condition)
@@ -202,17 +202,17 @@ local function SetHeaderVisible(hdr, condition)
 		return
 	end
 	if condition == "show" then
-		hdr:SetParent(hdr.latticeAnchor)
+		hdr:SetParent(hdr.khaliaAnchor)
 		hdr:Show()
 		return
 	end
-	hdr:SetParent(hdr.latticeAnchor)
+	hdr:SetParent(hdr.khaliaAnchor)
 	RegisterStateDriver(hdr, "visibility", condition)
 end
 
 function H:ApplyParty()
 	local hdr = self.party
-	hdr.latticeAnchor = hdr.latticeAnchor or hdr:GetParent()
+	hdr.khaliaAnchor = hdr.khaliaAnchor or hdr:GetParent()
 	local L = ns.db.layouts.party
 	hdr:SetAttribute("_ignore", "config")
 	hdr:SetAttribute("showRaid", false)
@@ -224,7 +224,7 @@ function H:ApplyParty()
 	ConfigureSorting(hdr, L)
 	ResizeChildren(hdr, L)
 	hdr:ClearAllPoints()
-	hdr:SetPoint("TOPLEFT", hdr.latticeAnchor, "TOPLEFT", 0, 0)
+	hdr:SetPoint("TOPLEFT", hdr.khaliaAnchor, "TOPLEFT", 0, 0)
 	hdr:SetAttribute("_ignore", nil)
 	SetHeaderVisible(hdr, ns.db.general.enabled and "[group:raid] hide; show" or "hide")
 	Refresh(hdr)
@@ -288,7 +288,7 @@ function H:ApplyRaid()
 	local present = PopulatedGroups()
 	local slot = 0
 	for g, hdr in ipairs(self.raidGroups) do
-		hdr.latticeAnchor = hdr.latticeAnchor or hdr:GetParent()
+		hdr.khaliaAnchor = hdr.khaliaAnchor or hdr:GetParent()
 		hdr:SetAttribute("_ignore", "config")
 		hdr:SetAttribute("showRaid", true)
 		hdr:SetAttribute("showParty", false)
@@ -296,7 +296,7 @@ function H:ApplyRaid()
 		hdr:SetAttribute("groupFilter", tostring(g))
 		ConfigureGrowth(hdr, L, nil, 1)
 		-- order inside each group: tanks first (default), tank/healer/damage, or class (the group itself is fixed).
-		-- Tanks and roles come from Lattice's own roles (the guessed tank too), as a name list in that order; when
+		-- Tanks and roles come from Khalia's own roles (the guessed tank too), as a name list in that order; when
 		-- the game hides names, the game's assigned roles are used instead.
 		local names = (L.innerSort == "TANK" or L.innerSort == "ROLE") and self:GroupOrder(g, L) or nil
 		if names then
@@ -332,10 +332,10 @@ function H:ApplyRaid()
 				x = col * (groupW + L.groupSpacing)
 				y = -line * (groupH + L.groupSpacing)
 			end
-			hdr:SetPoint("TOPLEFT", hdr.latticeAnchor, "TOPLEFT", x, y)
+			hdr:SetPoint("TOPLEFT", hdr.khaliaAnchor, "TOPLEFT", x, y)
 			slot = slot + 1
 		else
-			hdr:SetPoint("TOPLEFT", hdr.latticeAnchor, "TOPLEFT", 0, 0)
+			hdr:SetPoint("TOPLEFT", hdr.khaliaAnchor, "TOPLEFT", 0, 0)
 		end
 		hdr:SetAttribute("_ignore", nil)
 		SetHeaderVisible(hdr, visible and "[group:raid] show; hide" or "hide")
@@ -344,7 +344,7 @@ function H:ApplyRaid()
 
 	-- Combined header
 	local hdr = self.raidCombined
-	hdr.latticeAnchor = hdr.latticeAnchor or hdr:GetParent()
+	hdr.khaliaAnchor = hdr.khaliaAnchor or hdr:GetParent()
 	hdr:SetAttribute("_ignore", "config")
 	hdr:SetAttribute("showRaid", true)
 	hdr:SetAttribute("showParty", false)
@@ -354,7 +354,7 @@ function H:ApplyRaid()
 	ConfigureSorting(hdr, L)
 	ResizeChildren(hdr, L)
 	hdr:ClearAllPoints()
-	hdr:SetPoint("TOPLEFT", hdr.latticeAnchor, "TOPLEFT", 0, 0)
+	hdr:SetPoint("TOPLEFT", hdr.khaliaAnchor, "TOPLEFT", 0, 0)
 	hdr:SetAttribute("_ignore", nil)
 	SetHeaderVisible(hdr, (not grouped and enabled) and "[group:raid] show; hide" or "hide")
 	Refresh(hdr)
@@ -371,7 +371,7 @@ end
 function H:ApplyPets()
 	local hdr = self.pets
 	if not hdr then return end
-	hdr.latticeAnchor = hdr.latticeAnchor or hdr:GetParent()
+	hdr.khaliaAnchor = hdr.khaliaAnchor or hdr:GetParent()
 	local key = IsInRaid() and self:LayoutKeyForRoster() or "party"
 	local base = ns.db.layouts[key]
 	local L = {}
@@ -389,7 +389,7 @@ function H:ApplyPets()
 	ConfigureGrowth(hdr, L, 5, 8)
 	ResizeChildren(hdr, L)
 	hdr:ClearAllPoints()
-	hdr:SetPoint("TOPLEFT", hdr.latticeAnchor, "TOPLEFT", 0, 0)
+	hdr:SetPoint("TOPLEFT", hdr.khaliaAnchor, "TOPLEFT", 0, 0)
 	hdr:SetAttribute("_ignore", nil)
 	local G = ns.db.general
 	local cond = "hide"
@@ -428,7 +428,7 @@ function H:ApplyTanks()
 	local names = self:TankNames()
 	local on = G.enabled and G.tankFrames and (IsInRaid() or G.tankFramesInParty) and (names == nil or #names > 0)
 	for i, h in ipairs({ hdr, tgt }) do
-		h.latticeAnchor = h.latticeAnchor or h:GetParent()
+		h.khaliaAnchor = h.khaliaAnchor or h:GetParent()
 		h:SetAttribute("_ignore", "config")
 		h:SetAttribute("showRaid", true)
 		h:SetAttribute("showParty", true)
@@ -448,7 +448,7 @@ function H:ApplyTanks()
 		ConfigureGrowth(h, L, nil, 1)
 		ResizeChildren(h, L)
 		h:ClearAllPoints()
-		h:SetPoint("TOPLEFT", h.latticeAnchor, "TOPLEFT", i == 1 and 0 or (L.width + 4), 0)
+		h:SetPoint("TOPLEFT", h.khaliaAnchor, "TOPLEFT", i == 1 and 0 or (L.width + 4), 0)
 		h:SetAttribute("_ignore", nil)
 		SetHeaderVisible(h, on and (i == 1 or G.tankTargets) and "show" or "hide")
 		Refresh(h)

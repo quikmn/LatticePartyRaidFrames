@@ -1,4 +1,4 @@
-# Builds the CurseForge/site screenshots (1920x1080) from UISandbox renders in raw/ (render.py Lattice <scenario> --zoom 2;
+# Builds the CurseForge/site screenshots (1920x1080) from UISandbox renders in raw/ (render.py Khalia <scenario> --zoom 2;
 # the frame previews with --bg transparent).
 from PIL import Image, ImageDraw
 import math

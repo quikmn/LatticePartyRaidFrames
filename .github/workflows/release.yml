@@ -1,4 +1,4 @@
-# Push a tag like v1.0.0 and this builds LatticePartyRaidFrames-v1.0.0-forever.zip, a GitHub release (WowUp installs
+# Push a tag like v1.0.0 and this builds KhaliaRaidFrames-v1.0.0-forever.zip, a GitHub release (WowUp installs
 # from it via release.json) and uploads the same zip to CurseForge.
 name: Release
 
@@ -28,4 +28,4 @@ jobs:
       - name: Upload to CurseForge (project 1804904, WoW Forever)
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
-        run: bash .github/curseforge-upload.sh 1804904 .release/LatticePartyRaidFrames-${GITHUB_REF_NAME}-forever.zip LatticePartyRaidFrames.toc
+        run: bash .github/curseforge-upload.sh 1804904 .release/KhaliaRaidFrames-${GITHUB_REF_NAME}-forever.zip KhaliaRaidFrames.toc

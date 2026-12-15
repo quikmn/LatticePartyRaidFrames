@@ -1,4 +1,4 @@
--- Lattice: anchor frames that position the group headers; drag to move when unlocked.
+-- Khalia: anchor frames that position the group headers; drag to move when unlocked.
 local _, ns = ...
 local U, T = ns.Util, ns.Theme
 local Mover = {}
@@ -11,7 +11,7 @@ local unlocked = false
 -- at once even in combat (the 5-second rule ring).
 function Mover:GetAnchor(key, label, free)
 	if anchors[key] then return anchors[key] end
-	local a = CreateFrame("Frame", "LatticeAnchor_" .. key, UIParent)
+	local a = CreateFrame("Frame", "KhaliaAnchor_" .. key, UIParent)
 	a:SetSize(120, 40)
 	a:SetMovable(true)
 	a:SetClampedToScreen(true)
@@ -27,7 +27,7 @@ function Mover:GetAnchor(key, label, free)
 	local text = overlay:CreateFontString(nil, "OVERLAY")
 	U.SetFont(text, 12, "OUTLINE")
 	text:SetPoint("CENTER")
-	text:SetText("Lattice: " .. (label or key) .. "\n|cffaaaaaadrag to move|r")
+	text:SetText("Khalia: " .. (label or key) .. "\n|cffaaaaaadrag to move|r")
 	a.label = text
 	overlay:Hide()
 	a.overlay = overlay
@@ -216,7 +216,7 @@ local function MakePanel()
 	local EUI = LibStub("EverlookUI-1")
 	-- the family's one mode panel (EverlookUI 29): text, one button, an Escape hint; Escape does what the button does
 	return EUI.ModePanel({
-		name = "LatticeModePanel", title = "Lattice", theme = T, width = 280,
+		name = "KhaliaModePanel", title = "Khalia Raid Frames", theme = T, width = 280,
 		point = { "TOP", UIParent, "TOP", 0, -150 },
 		text = function()
 			local mode = Mover:Mode()

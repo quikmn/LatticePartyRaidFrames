@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Khalia Raid Frames (settings from Lattice)
+## Notes: Lattice is now Khalia Raid Frames. This small helper carries your old settings over once, then turns itself off.
+## Author: quikmn
+## Version: 0.12.0
+## SavedVariables: LatticeDB, KhaliaRaidFrames_LatticeHandover
+
+Handover.lua

@@ -1,7 +1,7 @@
--- Lattice: Ctrl+Alt+Right-click on a frame opens a small menu for that player:
+-- Khalia: Ctrl+Alt+Right-click on a frame opens a small menu for that player:
 -- tank choice (always / never / guess) and the aura filter picker.
 --
--- The secure button gets a do-nothing "latticemenu" type for that click (set in
+-- The secure button gets a do-nothing "khaliamenu" type for that click (set in
 -- ClickCast), so neither Blizzard's unit menu nor a click-cast fires with it.
 -- If the user binds Ctrl+Alt+Right-click to something, the menu steps aside.
 local _, ns = ...
@@ -10,7 +10,7 @@ local M = {}
 ns.UnitMenu = M
 
 M.BUTTON, M.MODS = 2, "alt-ctrl"
-M.TYPE = "latticemenu"
+M.TYPE = "khaliamenu"
 
 function M:Enabled()
 	return not ns.ClickCast:FindConflict(M.BUTTON, M.MODS)

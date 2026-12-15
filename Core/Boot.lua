@@ -1,4 +1,4 @@
--- Lattice: startup, settings-change plumbing, slash commands. Loaded last.
+-- Khalia: startup, settings-change plumbing, slash commands. Loaded last.
 local ADDON, ns = ...
 
 -- Options pages call this after changing a value. `scope` says what to rebuild.
@@ -56,28 +56,76 @@ ns:Listen("ProfileChanged", function()
 	if ns.Options and ns.Options.RebuildAll then ns.Options:RebuildAll() end
 end)
 
--- The folder used to be called "Lattice"; another CurseForge addon has that name, so it is now LatticePartyRaidFrames.
--- If the old folder is still installed it loads first (same code): stay idle this session so there is only one set
--- of frames, turn the old copy off for next time, and say so. LatticeDB is shared, so its settings are kept.
-local OLD = "Lattice"
-local function oldCopyLoaded()
-	if ADDON == OLD or not C_AddOns or not C_AddOns.IsAddOnLoaded then return false end
-	return C_AddOns.IsAddOnLoaded(OLD)
+-- Until 0.11.11 this addon was called Lattice: folder LatticePartyRaidFrames, settings in the global LatticeDB. Another
+-- addon owns that name (its folder is "Lattice", its settings LatticeDB, its command /lattice), so everything here is
+-- Khalia now and the old names are left alone. The game keeps saved settings per folder, so a new folder starts
+-- empty; the settings come over like this:
+--   * the release ships a tiny stand-in in the old folder (Compat/LatticePartyRaidFrames). It loads just before this
+--     addon (OptionalDeps), the game reads the old settings file for it, and it hands the table over in
+--     KhaliaRaidFrames_LatticeHandover and takes its hands off LatticeDB. We adopt the table and turn the stand-in off.
+--   * if the whole old addon is still installed instead, we copy its settings, turn it off and stay idle until /reload
+--     (one set of frames at a time).
+local OLD_FOLDER, ANCIENT_FOLDER = "LatticePartyRaidFrames", "Lattice"
+local Handover = {}
+ns.Handover = Handover
+
+local function addonLoaded(name)
+	return (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name)) and true or false
+end
+local function turnOff(name)
+	if C_AddOns and C_AddOns.DisableAddOn then pcall(C_AddOns.DisableAddOn, name) end
+end
+
+-- Is this table the old addon's saved settings? (The other Lattice's LatticeDB must never be taken.)
+function Handover.IsOurs(sv)
+	return type(sv) == "table" and type(sv.schema) == "number" and type(sv.profiles) == "table" and type(sv.chars) == "table"
+end
+
+-- Returns "moved" (settings adopted), "idle" (the whole old addon is running: stay out of its way until /reload) or nil.
+function Handover:Run()
+	-- the very first folder name, "Lattice", when it is ours and not the other author's addon
+	if addonLoaded(ANCIENT_FOLDER) and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ANCIENT_FOLDER, "Author") == "quikmn" then
+		turnOff(ANCIENT_FOLDER)
+		return "idle"
+	end
+	if not addonLoaded(OLD_FOLDER) then return nil end
+	local standIn = rawget(_G, "KhaliaRaidFrames_LatticeHandover")
+	if type(standIn) == "table" then
+		local moved
+		if KhaliaRaidFramesDB == nil and Handover.IsOurs(standIn.settings) then
+			KhaliaRaidFramesDB = standIn.settings
+			moved = true
+		end
+		if type(KhaliaRaidFramesDB) == "table" then
+			standIn.settings, standIn.done = nil, true
+			turnOff(OLD_FOLDER)
+		end
+		return moved and "moved" or nil
+	end
+	local old = rawget(_G, "LatticeDB")
+	if KhaliaRaidFramesDB == nil and Handover.IsOurs(old) then KhaliaRaidFramesDB = ns.Util.CopyTable(old) end
+	turnOff(OLD_FOLDER)
+	return "idle"
 end
 
 ns:RegisterEvent("ADDON_LOADED", function(_, name)
 	if name ~= ADDON then return end
-	if oldCopyLoaded() then
+	local result = Handover:Run()
+	if result == "idle" then
 		ns.oldCopy = true
-		pcall(C_AddOns.DisableAddOn, OLD)
 		-- idle: the other modules' handlers would run with no settings loaded
 		ns:StandDown("PLAYER_LOGIN", function()
-			ns:Print("An old copy in the AddOns folder \"Lattice\" was found and turned off. Type /reload, then delete that folder. Your settings are kept.")
+			ns:Print("Lattice is now Khalia Raid Frames. The old copy was turned off and your settings are kept: type /reload to finish.")
 		end)
 		return
 	end
 	ns.Database:Initialize()
 	ns.ClickCast:Sort()
+	if result == "moved" then
+		ns:RegisterEvent("PLAYER_LOGIN", function()
+			ns:Print("Lattice is now Khalia Raid Frames. Your settings came along; " .. ns.SLASH .. " opens them.")
+		end)
+	end
 end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
@@ -101,7 +149,7 @@ end)
 -- Slash commands
 ------------------------------------------------------------------------
 -- Feedback link: EverlookUI's link window (addons can't open a browser; never a StaticPopup, which taints Blizzard's
--- dialogs). /lattice (also /lat): the chat-command pattern every EverlookDB addon shares; the app and its settings
+-- dialogs). /khalia (also /krf): the chat-command pattern every EverlookDB addon shares; the app and its settings
 -- window are made in Options/Window.lua.
 local app = ns.app
 function ns.ShowFeedback() return app:ShowFeedback() end
@@ -115,8 +163,8 @@ app:StatusLines(function() ns.Status() end) -- why frames are or aren't visible
 
 local function auraList(cmd, arg)
 	local ids = ns.Auras:ResolveSpells(arg)
-	if arg == "" then ns:Print("Name a spell, like /lattice " .. cmd .. " flurry, or give its ID, like /lattice " .. cmd .. " 12966.") return end
-	if #ids == 0 then ns:Print("No spell found for \"" .. ns.Escape(arg) .. "\". Use a spell you know, or its ID, like /lattice " .. cmd .. " 12966.") return end
+	if arg == "" then ns:Print("Name a spell, like /khalia " .. cmd .. " flurry, or give its ID, like /khalia " .. cmd .. " 12966.") return end
+	if #ids == 0 then ns:Print("No spell found for \"" .. ns.Escape(arg) .. "\". Use a spell you know, or its ID, like /khalia " .. cmd .. " 12966.") return end
 	for _, id in ipairs(ids) do ns.Auras:SetListMode(id, cmd ~= "unlist" and cmd or nil, true) end
 	ns.Auras:Refresh()
 	if ns.Options:IsShown() then ns.Options:RebuildPage("aurafilters") end
@@ -145,7 +193,7 @@ app:Command("lifetap", "lifetap", "turn the Life Tap groan on or off", function(
 		local ok, what = ns.LifeTap:Play()
 		ns:Printf("Played %s: %s", tostring(what), ok and "yes" or "no (is your game sound on?)")
 		if g.lifeTapCustom and what == "the game's grunt" then
-			ns:Printf("Your own sound wasn't found: Interface\\Lattice\\lifetap.ogg needs a full game restart after it's added.")
+			ns:Printf("Your own sound wasn't found: Interface\\Khalia\\lifetap.ogg needs a full game restart after it's added.")
 		end
 	end
 end)
@@ -157,13 +205,13 @@ app:Command("debug", "debug", "debug messages on or off", function()
 	ns:Print("debug " .. (ns.db.debug and "on" or "off"))
 end)
 app:Command("feedback", "feedback", "a link for bugs and ideas", function() ns.ShowFeedback() end, { "bug" })
--- /lattice 5sr: on/off (no word: flip), or who it shows for; the 5Sr bar: widget on|off, move, lock
+-- /khalia 5sr: on/off (no word: flip), or who it shows for; the 5Sr bar: widget on|off, move, lock
 local FIVE_WHO = { me = "only you", healers = "you and healers", all = "everyone who uses mana" }
 local function barCommand(arg)
 	local FW = ns.FiveSecondWidget
 	local word, rest = arg:match("^(%S+)%s*(.-)$")
 	if word == "move" or word == "unlock" then
-		if FW:SetMoving(true) then ns:Print("5Sr bar: drag it, then type /lattice 5sr lock.") end
+		if FW:SetMoving(true) then ns:Print("5Sr bar: drag it, then type /khalia 5sr lock.") end
 	elseif word == "lock" then
 		FW:SetMoving(false)
 		ns:Print("5Sr bar: locked.")
@@ -172,7 +220,7 @@ local function barCommand(arg)
 		if rest == "" or rest == "toggle" then FW:SetEnabled(not C.enabled)
 		elseif rest == "on" or rest == "off" then FW:SetEnabled(rest == "on")
 		else
-			ns:Print("|cffff6666Unknown choice \"" .. ns.Escape(rest) .. "\".|r Example: /lattice 5sr widget on (or off)")
+			ns:Print("|cffff6666Unknown choice \"" .. ns.Escape(rest) .. "\".|r Example: /khalia 5sr widget on (or off)")
 			return true
 		end
 		app:Refresh()
@@ -192,7 +240,7 @@ app:Command("5sr", "5sr [on|off|me|healers|all|widget on|off|move|lock]", "the 5
 	elseif arg == "off" then C.enabled = false
 	elseif FIVE_WHO[arg] then C.enabled, C.who = true, arg
 	else
-		ns:Print("|cffff6666Unknown choice \"" .. ns.Escape(arg) .. "\".|r Example: /lattice 5sr healers (or on, off, me, all)")
+		ns:Print("|cffff6666Unknown choice \"" .. ns.Escape(arg) .. "\".|r Example: /khalia 5sr healers (or on, off, me, all)")
 		return
 	end
 	ns:ApplySettings("appearance")
@@ -200,18 +248,18 @@ app:Command("5sr", "5sr [on|off|me|healers|all|widget on|off|move|lock]", "the 5
 	ns:Print("5-second rule: " .. (C.enabled and ("on, for " .. (FIVE_WHO[C.who] or C.who)) or "off"))
 end, { "fsr" })
 
-SLASH_LATTICE1 = "/lattice"
-SLASH_LATTICE2 = "/lat"
-SlashCmdList.LATTICE = function(msg)
-	if ns.oldCopy then ns:Print("Type /reload first: the old \"Lattice\" folder was just turned off.") return end
+-- /khalia and /krf; /lattice and /lat stay for old macros unless the other Lattice addon is installed (they are its words)
+for i, word in ipairs(ns.SLASHES) do _G["SLASH_KHALIARAIDFRAMES" .. i] = word end
+SlashCmdList.KHALIARAIDFRAMES = function(msg)
+	if ns.oldCopy then ns:Print("Type /reload first: the old copy was just turned off.") return end
 	app:HandleSlash((msg or ""):lower()) -- names and spells match without case
 end
 
--- /lattice tank, notank or autotank [name]. Names match without case; no name = target.
+-- /khalia tank, notank or autotank [name]. Names match without case; no name = target.
 function ns.TankCommand(cmd, arg)
 	local unit = ns.Roles:FindUnit(arg)
 	if not unit then
-		ns:Print(arg ~= "" and ("No group member called " .. ns.Escape(arg) .. ".") or "Target a group member or give a name, like /lattice tank Thrall.")
+		ns:Print(arg ~= "" and ("No group member called " .. ns.Escape(arg) .. ".") or "Target a group member or give a name, like /khalia tank Thrall.")
 		return
 	end
 	local value = (cmd == "tank" and "tank") or (cmd == "notank" and "notank") or nil
@@ -229,7 +277,7 @@ function ns.ListTanks()
 			ns:Print("  " .. tostring(ns.Secret.Plain(UnitName(unit), unit)) .. " (" .. why .. ")")
 		end
 	end
-	if not any then ns:Print("No tank found. /lattice tank <name> sets one.") end
+	if not any then ns:Print("No tank found. /khalia tank <name> sets one.") end
 end
 
 -- Why aren't frames showing? Dumps header and button state.
@@ -302,7 +350,7 @@ end
 ------------------------------------------------------------------------
 -- Addon compartment (minimap addon list)
 ------------------------------------------------------------------------
-function Lattice_OnCompartmentClick(_, button)
+function KhaliaRaidFrames_OnCompartmentClick(_, button)
 	if button == "RightButton" then
 		ns.Mover:Toggle()
 	else
@@ -310,13 +358,13 @@ function Lattice_OnCompartmentClick(_, button)
 	end
 end
 
-function Lattice_OnCompartmentEnter(_, frame)
+function KhaliaRaidFrames_OnCompartmentEnter(_, frame)
 	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
-	GameTooltip:AddLine("Lattice")
+	GameTooltip:AddLine("Khalia Raid Frames")
 	GameTooltip:AddLine("|cffffffffClick|r settings   |cffffffffRight-click|r unlock frames", 0.8, 0.8, 0.8)
 	GameTooltip:Show()
 end
 
-function Lattice_OnCompartmentLeave()
+function KhaliaRaidFrames_OnCompartmentLeave()
 	GameTooltip:Hide()
 end
