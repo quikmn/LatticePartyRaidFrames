@@ -35,5 +35,5 @@ Health, heals, shields, range and auras keep updating during fights.
 `/khalia status` - why frames or auras are or aren't showing  
 `/khalia help` - every command
 
-Source code: https://github.com/quikmn/KhaliaRaidFrames (GPL-3.0)  
+Source code: [https://github.com/quikmn/KhaliaRaidFrames](https://github.com/quikmn/KhaliaRaidFrames) (GPL-3.0)  
 Not affiliated with Blizzard Entertainment.
